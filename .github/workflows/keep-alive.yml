@@ -1,0 +1,16 @@
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "0 14 * * 1,4"   # Mondays and Thursdays, 8 AM Central
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the Brolic City Fitness database
+        run: |
+          curl --fail -s -o /dev/null -w "Supabase answered: %{http_code}\n" \
+            "https://vgtsrnxrnejqspfayuic.supabase.co/rest/v1/joint_actions?select=*&limit=1" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZndHNybnhybmVqcXNwZmF5dWljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2MTIzMjEsImV4cCI6MjExMDE4ODMyMX0.adBUDaaRsq_L_cUSP57UX4H6QxxJ_BdJWkeOZ8_ZJOc"
