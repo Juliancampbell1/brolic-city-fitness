@@ -1,0 +1,9 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.local
+
+# OS clutter
+.DS_Store
+Thumbs.db
