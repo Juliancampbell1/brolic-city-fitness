@@ -153,6 +153,7 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .movebar{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
 .movebar b{flex:1;font-size:15px}.movebar .btn{flex:none}
 .daysheet .exrow{align-items:center}
+.mvgroup+.mvgroup{margin-top:12px}.mvghead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px;font-weight:600}.mvghead i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}.mvghead .btn{flex-shrink:0;white-space:nowrap}
 .movedtag{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--blue);background:var(--orange-soft);border:1px solid var(--orange);border-radius:999px;padding:2px 9px}
 .idea{background:var(--orange-soft);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:15px}
 
@@ -375,23 +376,35 @@ function patronRenderCal(){
 function patronDaySheet(key){
   const list = (P.cal?.exercises || []).filter(e => e.date === key), day = parseYmd(key);
   const long = day.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  /* Group the day by type (push, pull, legs…) so a patron can move one group */
+  const groups = [];
+  list.forEach(e => { const k = kindOf(e) || 'other'; let g = groups.find(x=>x.k===k); if (!g) groups.push(g = { k, name: KIND_NAME[k] || 'Other', items: [] }); g.items.push(e); });
+  const showGroups = groups.length > 1;
+  const row = e => `<div class="exrow"><span class="txt"><span style="font-weight:600;display:block">${esc(e.what)}</span>${e.moved_from?`<span class="hint">You moved this from ${esc(shortDate(parseYmd(e.moved_from)))}</span>`:''}</span><button class="linkbtn" data-mvone="${esc(e.id)}">Move</button></div>`;
+  const body = groups.map(g => `<div class="mvgroup">${showGroups ? `<div class="mvghead"><span><i style="background:${esc(kindColor(g.k, P.cal?.type_colors))}"></i>${esc(g.name)}</span><button class="btn small ghost" data-mvgrp="${esc(g.k)}">Move ${esc(g.name.toLowerCase())}</button></div>` : ''}<div class="list">${g.items.map(row).join('')}</div></div>`).join('');
   const s = openSheet(`<div class="sheethead"><h2>${esc(long)}</h2><button class="iconbtn light" data-close aria-label="Close">${icon.close}</button></div>
-    <div class="daysheet">${list.length ? `<div class="list">${list.map(e=>`<div class="exrow"><span class="txt"><span style="font-weight:600;display:block">${esc(e.what)}</span>${e.moved_from?`<span class="hint">You moved this from ${esc(shortDate(parseYmd(e.moved_from)))}</span>`:''}</span><button class="linkbtn" data-mvone="${esc(e.id)}">Move</button></div>`).join('')}</div>
+    <div class="daysheet">${list.length ? `<p class="hint" style="margin:0 0 8px">Move one exercise${showGroups?', one group':''}, or the whole day.</p>${body}
       <button class="btn" id="mvDay" style="margin-top:12px">Move this whole day</button>` : `<p class="hint">Nothing planned on this day.</p>`}
     <button class="btn ghost" id="seeDay" style="margin-top:10px">See the full plan for this day</button></div>`);
   s.querySelector('[data-close]').onclick = closeSheet;
   s.querySelector('#seeDay').onclick = () => { closeSheet(); P.week = mondayOf(day); P.day = dayIndex(day); P.view = 'week'; patronLoad(); };
-  const startMove = (label, id) => { closeSheet(); P.move = { from:key, id, label }; CALMARK.from = key; patronRenderCal(); };
-  const md = s.querySelector('#mvDay'); if (md) md.onclick = () => startMove(`this day (${list.length} exercise${list.length>1?'s':''})`, null);
-  s.querySelectorAll('[data-mvone]').forEach(b => b.onclick = () => startMove(list.find(e=>e.id===b.dataset.mvone).what, b.dataset.mvone));
+  const startMove = (label, ids) => { closeSheet(); P.move = { from:key, ids, label }; CALMARK.from = key; patronRenderCal(); };
+  const plural = n => `${n} exercise${n>1?'s':''}`;
+  const md = s.querySelector('#mvDay'); if (md) md.onclick = () => startMove(`this day (${plural(list.length)})`, null);
+  s.querySelectorAll('[data-mvgrp]').forEach(b => b.onclick = () => { const g = groups.find(x=>x.k===b.dataset.mvgrp); startMove(`${g.name.toLowerCase()} (${plural(g.items.length)})`, g.items.map(e=>e.id)); });
+  s.querySelectorAll('[data-mvone]').forEach(b => b.onclick = () => startMove(list.find(e=>e.id===b.dataset.mvone).what, [b.dataset.mvone]));
 }
 
 async function patronMoveTo(key){
   const m = P.move; if (!m) return;
   if (key === m.from){ P.move = null; CALMARK.from = null; return patronRenderCal(); }
-  const { error } = await sb.rpc('move_patron_plan', { p_token: P.token, p_from: m.from, p_to: key, p_exercise: m.id });
   P.move = null; CALMARK.from = null;
-  if (error) { toast(error.message.includes('closer') ? 'Pick a day closer to today' : 'Couldn\u2019t move it'); return patronRenderCal(); }
+  let error = null;
+  for (const id of (m.ids || [null])){
+    ({ error } = await sb.rpc('move_patron_plan', { p_token: P.token, p_from: m.from, p_to: key, p_exercise: id }));
+    if (error) break;
+  }
+  if (error) { toast(error.message.includes('closer') ? 'Pick a day closer to today' : 'Couldn\u2019t move it'); return patronLoadCal(); }
   toast(`Moved to ${shortDate(parseYmd(key))}`);
   patronLoadCal();
 }
