@@ -62,12 +62,13 @@
     'seated-dumbbell-tibialis-raise':'wall-tibialis-raise', 'cable-tibialis-raise':'band-tibialis-raise',
     'standing-band-leg-curl':'lying-band-leg-curl' };
   var STYLE = {
-    w: 'fill="#7ccf5a" fill-opacity=".92"',
+    w: 'fill="#4AA3F0" stroke="#dff0ff" stroke-width=".9"',
     s: 'fill="#ece6d6" fill-opacity=".22" stroke="#ece6d6" stroke-width=".9" stroke-dasharray="2 1.5"',
-    n: 'fill="#b8b3a6" fill-opacity=".5"',
-    r: 'fill="#f0a03c" fill-opacity=".55"'
+    n: 'fill="#8f8b80" fill-opacity=".6"',
+    r: 'fill="url(#HATCH)" stroke="#E69F00" stroke-width=".6"'
   };
   var LABEL = { w: 'Working', s: 'Secondary', n: 'Neutral', r: 'Relaxed' };
+  var uid = 0;
 
   function mirror(pts) { return pts.map(function (p) { return [100 - p[0], p[1]]; }); }
   function smooth(pts, closed) {
@@ -93,6 +94,7 @@
     ['n', 'r', 's', 'w'].forEach(function (role) { expand(set[role]).forEach(function (k) { m[k] = role; }); });
     return m;
   }
+  var hid = 'bcfh';
   function figure(regions, roles, dx) {
     var body = OUTLINE.concat(mirror(OUTLINE).reverse().slice(1));
     var o = '<g transform="translate(' + dx + ',0)">';
@@ -101,8 +103,8 @@
     Object.keys(regions).forEach(function (k) {
       var role = roles[k];
       [regions[k], mirror(regions[k])].forEach(function (pts) {
-        o += '<path d="' + smooth(pts, true) + '" fill="#3a3833" stroke="#5f5c54" stroke-width=".6"/>';
-        if (role) o += '<path d="' + smooth(pts, true) + '" ' + STYLE[role] + '/>';
+        o += '<path d="' + smooth(pts, true) + '" fill="#2c2c2c" stroke="#474747" stroke-width=".6"/>';
+        if (role) o += '<path d="' + smooth(pts, true) + '" ' + STYLE[role].replace('HATCH', hid) + '/>';
       });
     });
     return o + '</g>';
@@ -111,7 +113,10 @@
     opts = opts || {};
     var roles = roleOf(set || {});
     var label = opts.label || 'Muscles targeted, front and back';
-    return '<svg class="bcfmap' + (opts.thumb ? ' thumb' : '') + '" viewBox="0 0 214 220" role="img" aria-label="' + label + '">' +
+    hid = 'bcfh' + (++uid);
+    var defs = '<defs><pattern id="' + hid + '" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<rect width="3" height="3" fill="#E69F00" fill-opacity=".28"/><rect width="1.3" height="3" fill="#E69F00"/></pattern></defs>';
+    return '<svg class="bcfmap' + (opts.thumb ? ' thumb' : '') + '" viewBox="0 0 214 220" role="img" aria-label="' + label + '">' + defs +
       figure(FRONT, roles, 0) + figure(BACK, roles, 114) + '</svg>';
   }
   function legend(set) {
