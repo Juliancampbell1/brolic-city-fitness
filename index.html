@@ -148,6 +148,13 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .colorrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--ground)}
 .colorrow input[type=color]{width:56px;height:40px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
 @media (min-width:520px){ .calday{min-height:90px} .cchip{font-size:11px} }
+.calday.movefrom{outline:3px dashed var(--orange);outline-offset:-3px}
+.calday.picked{background:var(--blue);border-color:var(--blue)}.calday.picked .num{color:var(--orange)}
+.movebar{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.movebar b{flex:1;font-size:15px}.movebar .btn{flex:none}
+.daysheet .exrow{align-items:center}
+.mvgroup+.mvgroup{margin-top:12px}.mvghead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px;font-weight:600}.mvghead i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}.mvghead .btn{flex-shrink:0;white-space:nowrap}
+.movedtag{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--blue);background:var(--orange-soft);border:1px solid var(--orange);border-radius:999px;padding:2px 9px}
 .idea{background:var(--orange-soft);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:15px}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--blue);color:#fff;padding:12px 18px;border-radius:24px;font-weight:600;z-index:30}
@@ -278,17 +285,18 @@ function inkOn(hex){
 const kindLegend = colors => `<div class="kleg">${KINDS.map(k=>`<span><i style="background:${esc(kindColor(k[0],colors))}"></i>${k[1]}</span>`).join('')}</div>`;
 
 /* ---------- 30-day calendar (2 weeks before + current week + 2 weeks after) ---------- */
+const CALMARK = { from:null, sel:null };   // highlight while moving or copying
 const calRange = center => ({ from: addDays(center,-14), to: addDays(center,20) });
 function calendarHtml(center, byDate, colors){
   const { from, to } = calRange(center), today = ymd(new Date()), mid = ymd(center);
   let cells = '';
   for (let i = 0; i < 35; i++){
     const d = addDays(from, i), key = ymd(d), list = byDate[key] || [];
-    const cls = ['calday', key===today?'today':'', ymd(mondayOf(d))===mid?'mid':'', key<today?'past':''].filter(Boolean).join(' ');
+    const cls = ['calday', key===today?'today':'', ymd(mondayOf(d))===mid?'mid':'', key<today?'past':'', CALMARK.from===key?'movefrom':'', CALMARK.sel&&CALMARK.sel.has(key)?'picked':''].filter(Boolean).join(' ');
     const showMonth = i===0 || d.getDate()===1;
     cells += `<button type="button" class="${cls}" data-cal="${key}" aria-label="${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${list.length?`, ${list.length} exercise${list.length>1?'s':''}`:''}${key===today?', today':''}">
       <span class="num">${showMonth?`<em>${d.toLocaleDateString('en-US',{month:'short'})}</em>`:''}${d.getDate()}</span>
-      ${list.slice(0,3).map(e=>{ const c = kindColor(kindOf(e), colors); return `<span class="cchip" style="background:${esc(c)};color:${inkOn(c)}">${esc(e.what)}</span>`; }).join('')}
+      ${list.slice(0,3).map(e=>{ const c = kindColor(kindOf(e), colors); const mv = e.moved_from || e.moved_by_patron; return `<span class="cchip" style="background:${esc(c)};color:${inkOn(c)}">${mv?'\u21bb ':''}${esc(e.what)}</span>`; }).join('')}
       ${list.length>3?`<span class="cmore">+${list.length-3} more</span>`:''}
     </button>`;
   }
@@ -350,15 +358,55 @@ function patronRenderCal(){
     ${calNavHtml()}
     ${calendarHtml(P.calCenter, groupByDate(c.exercises), c.type_colors)}
     ${kindLegend(c.type_colors)}
-    <p class="hint">Tap a day to see the full plan for it.</p>
+    <p class="hint">Tap a day to see it, or to move it to a day that works better for you.</p>
   </main>`;
   bindSeg(v => { P.view = v; v==='month' ? patronLoadCal() : patronRender(); });
   document.getElementById('calPrev').onclick = () => { P.calCenter = addDays(P.calCenter,-7); patronLoadCal(); };
   document.getElementById('calNext').onclick = () => { P.calCenter = addDays(P.calCenter,7); patronLoadCal(); };
   document.getElementById('calToday').onclick = () => { P.calCenter = mondayOf(new Date()); patronLoadCal(); };
-  app.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => {
-    const day = parseYmd(b.dataset.cal); P.week = mondayOf(day); P.day = dayIndex(day); P.view = 'week'; patronLoad();
-  });
+  if (P.move){
+    const bar = document.createElement('div'); bar.className = 'movebar'; bar.setAttribute('role','status');
+    bar.innerHTML = `<b>Tap the new day for ${esc(P.move.label)}</b><button class="btn small ghost" id="mvCancel" style="border-color:#fff;color:#fff">Cancel</button>`;
+    app.querySelector('main').prepend(bar);
+    document.getElementById('mvCancel').onclick = () => { P.move = null; CALMARK.from = null; patronRenderCal(); };
+  }
+  app.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => P.move ? patronMoveTo(b.dataset.cal) : patronDaySheet(b.dataset.cal));
+}
+
+function patronDaySheet(key){
+  const list = (P.cal?.exercises || []).filter(e => e.date === key), day = parseYmd(key);
+  const long = day.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  /* Group the day by type (push, pull, legs…) so a patron can move one group */
+  const groups = [];
+  list.forEach(e => { const k = kindOf(e) || 'other'; let g = groups.find(x=>x.k===k); if (!g) groups.push(g = { k, name: KIND_NAME[k] || 'Other', items: [] }); g.items.push(e); });
+  const showGroups = groups.length > 1;
+  const row = e => `<div class="exrow"><span class="txt"><span style="font-weight:600;display:block">${esc(e.what)}</span>${e.moved_from?`<span class="hint">You moved this from ${esc(shortDate(parseYmd(e.moved_from)))}</span>`:''}</span><button class="linkbtn" data-mvone="${esc(e.id)}">Move</button></div>`;
+  const body = groups.map(g => `<div class="mvgroup">${showGroups ? `<div class="mvghead"><span><i style="background:${esc(kindColor(g.k, P.cal?.type_colors))}"></i>${esc(g.name)}</span><button class="btn small ghost" data-mvgrp="${esc(g.k)}">Move ${esc(g.name.toLowerCase())}</button></div>` : ''}<div class="list">${g.items.map(row).join('')}</div></div>`).join('');
+  const s = openSheet(`<div class="sheethead"><h2>${esc(long)}</h2><button class="iconbtn light" data-close aria-label="Close">${icon.close}</button></div>
+    <div class="daysheet">${list.length ? `<p class="hint" style="margin:0 0 8px">Move one exercise${showGroups?', one group':''}, or the whole day.</p>${body}
+      <button class="btn" id="mvDay" style="margin-top:12px">Move this whole day</button>` : `<p class="hint">Nothing planned on this day.</p>`}
+    <button class="btn ghost" id="seeDay" style="margin-top:10px">See the full plan for this day</button></div>`);
+  s.querySelector('[data-close]').onclick = closeSheet;
+  s.querySelector('#seeDay').onclick = () => { closeSheet(); P.week = mondayOf(day); P.day = dayIndex(day); P.view = 'week'; patronLoad(); };
+  const startMove = (label, ids) => { closeSheet(); P.move = { from:key, ids, label }; CALMARK.from = key; patronRenderCal(); };
+  const plural = n => `${n} exercise${n>1?'s':''}`;
+  const md = s.querySelector('#mvDay'); if (md) md.onclick = () => startMove(`this day (${plural(list.length)})`, null);
+  s.querySelectorAll('[data-mvgrp]').forEach(b => b.onclick = () => { const g = groups.find(x=>x.k===b.dataset.mvgrp); startMove(`${g.name.toLowerCase()} (${plural(g.items.length)})`, g.items.map(e=>e.id)); });
+  s.querySelectorAll('[data-mvone]').forEach(b => b.onclick = () => startMove(list.find(e=>e.id===b.dataset.mvone).what, [b.dataset.mvone]));
+}
+
+async function patronMoveTo(key){
+  const m = P.move; if (!m) return;
+  if (key === m.from){ P.move = null; CALMARK.from = null; return patronRenderCal(); }
+  P.move = null; CALMARK.from = null;
+  let error = null;
+  for (const id of (m.ids || [null])){
+    ({ error } = await sb.rpc('move_patron_plan', { p_token: P.token, p_from: m.from, p_to: key, p_exercise: id }));
+    if (error) break;
+  }
+  if (error) { toast(error.message.includes('closer') ? 'Pick a day closer to today' : 'Couldn\u2019t move it'); return patronLoadCal(); }
+  toast(`Moved to ${shortDate(parseYmd(key))}`);
+  patronLoadCal();
 }
 
 function bindSeg(onPick){
@@ -518,7 +566,7 @@ async function loadCal(){
   const w = await sb.from('plan_weeks').select('id,week_start').eq('patron_id', T.patronId).gte('week_start', ymd(addDays(from,-6))).lte('week_start', ymd(to));
   const weeks = w.data || [];
   if (!weeks.length) return;
-  const e = await sb.from('plan_exercises').select('week_id,day_of_week,position,what,why_action,kind').in('week_id', weeks.map(x=>x.id)).order('position');
+  const e = await sb.from('plan_exercises').select('week_id,day_of_week,position,what,why_action,kind,moved_by_patron').in('week_id', weeks.map(x=>x.id)).order('position');
   const start = Object.fromEntries(weeks.map(x=>[x.id, x.week_start]));
   T.calEx = (e.data||[]).map(x => ({ ...x, date: ymd(addDays(parseYmd(start[x.week_id]), x.day_of_week-1)) }))
     .filter(x => x.date >= ymd(from) && x.date <= ymd(to)).sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.position - b.position);
@@ -569,8 +617,9 @@ function renderTrainer(){
     </section>
     <section class="panel" id="dayPlan"><h3>${DAYS_LONG[T.day]} plan</h3>
       <div class="list">
-        ${dayEx.map(e=>`<div class="exrow"><span class="txt"><span class="t" style="font-weight:600;display:block">${esc(e.what)}</span><span class="hint">${esc([KIND_NAME[e.kind], e.why_action, doseText(e), e.note, e.effort?`effort ${effortText(e.effort)}`:'', e.eq, e.eq_setup].filter(Boolean).join(', '))}</span></span>
-          <button class="linkbtn" data-edit="${e.id}">Edit</button><button class="linkbtn danger" data-del="${e.id}">Delete</button></div>`).join('') || '<p class="hint">No exercises on this day yet.</p>'}
+        ${dayEx.map(e=>`<div class="exrow"><span class="txt"><span class="t" style="font-weight:600;display:block">${esc(e.what)}</span><span class="hint">${esc([KIND_NAME[e.kind], e.why_action, doseText(e), e.note, e.effort?`effort ${effortText(e.effort)}`:'', e.eq, e.eq_setup].filter(Boolean).join(', '))}</span>
+          ${e.moved_by_patron?`<span class="movedtag">Moved by patron${e.moved_from?` from ${esc(shortDate(parseYmd(e.moved_from)))}`:''} <button class="linkbtn" data-ack="${e.id}" style="padding:0 0 0 4px;min-height:0">Got it</button></span>`:''}</span>
+          <button class="linkbtn" data-copy="${e.id}">Copy</button><button class="linkbtn" data-edit="${e.id}">Edit</button><button class="linkbtn danger" data-del="${e.id}">Delete</button></div>`).join('') || '<p class="hint">No exercises on this day yet.</p>'}
       </div>
       <button class="btn ghost" id="addEx" style="margin-top:12px">Add exercise</button>
     </section>
@@ -641,6 +690,10 @@ function renderTrainer(){
   app.querySelectorAll('.day').forEach(b => b.onclick = () => { T.day = +b.dataset.day; renderTrainer(); });
   document.getElementById('addEx').onclick = () => exerciseSheet(null);
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => exerciseSheet(T.exercises.find(e=>e.id===b.dataset.edit)));
+  app.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyExerciseSheet(T.exercises.find(e=>e.id===b.dataset.copy)));
+  app.querySelectorAll('[data-ack]').forEach(b => b.onclick = async () => {
+    await sb.from('plan_exercises').update({ moved_by_patron:false }).eq('id', b.dataset.ack); await loadWeek(); renderTrainer();
+  });
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     if (!confirm('Delete this exercise?')) return;
     await sb.from('plan_exercises').delete().eq('id', b.dataset.del); await loadWeek(); renderTrainer(); toast('Exercise deleted');
@@ -655,6 +708,44 @@ function renderTrainer(){
     await loadWeek(); toast('Notes saved');
   };
   document.getElementById('addTA').onclick = trainerActivitySheet;
+}
+
+/* Copy one exercise to one or more days (any week) */
+const COPY_FIELDS = ['what','why_action','type_time','eq','video_url','eq_setup','effort','sets','reps','seconds','note','kind'];
+async function copyExerciseSheet(ex){
+  if (!ex) return;
+  T.calCenter = T.week; await loadCal();
+  CALMARK.sel = new Set(); CALMARK.from = ymd(addDays(T.week, ex.day_of_week-1));
+  const p = T.patrons.find(x => x.id === T.patronId);
+  const draw = () => {
+    s.querySelector('#cpCal').innerHTML = calendarHtml(T.calCenter, groupByDate(T.calEx), p.type_colors);
+    s.querySelector('#cpGo').textContent = CALMARK.sel.size ? `Copy to ${CALMARK.sel.size} day${CALMARK.sel.size>1?'s':''}` : 'Pick the days';
+    s.querySelector('#cpGo').disabled = !CALMARK.sel.size;
+    s.querySelectorAll('#cpCal [data-cal]').forEach(b => b.onclick = () => { const k = b.dataset.cal; if (k===CALMARK.from) return; CALMARK.sel.has(k) ? CALMARK.sel.delete(k) : CALMARK.sel.add(k); draw(); });
+  };
+  const s = openSheet(`<div class="sheethead"><h2>Copy ${esc(ex.what)}</h2><button class="iconbtn light" data-close aria-label="Close">${icon.close}</button></div>
+    <p class="hint">Tap every day it should go on. The dashed day is where it is now.</p>
+    <div class="calnav"><button class="btn small ghost" id="cpPrev" aria-label="Back one week">${icon.left} Week</button><button class="btn small ghost" id="cpNext" aria-label="Forward one week">Week ${icon.right}</button></div>
+    <div id="cpCal"></div><button class="btn" id="cpGo" style="margin-top:12px"></button>`);
+  const done = () => { CALMARK.sel = null; CALMARK.from = null; closeSheet(); };
+  s.querySelector('[data-close]').onclick = done;
+  s.querySelector('#cpPrev').onclick = async () => { T.calCenter = addDays(T.calCenter,-7); await loadCal(); draw(); };
+  s.querySelector('#cpNext').onclick = async () => { T.calCenter = addDays(T.calCenter,7); await loadCal(); draw(); };
+  s.querySelector('#cpGo').onclick = async () => {
+    const days = [...CALMARK.sel]; let ok = 0;
+    for (const k of days){
+      const d = parseYmd(k);
+      const w = await sb.from('plan_weeks').upsert({ patron_id:T.patronId, week_start:ymd(mondayOf(d)) }, { onConflict:'patron_id,week_start' }).select().single();
+      if (w.error) continue;
+      const last = await sb.from('plan_exercises').select('position').eq('week_id', w.data.id).eq('day_of_week', dayIndex(d)+1).order('position',{ascending:false}).limit(1);
+      const row = Object.fromEntries(COPY_FIELDS.map(f=>[f, ex[f] ?? null]));
+      const r = await sb.from('plan_exercises').insert({ ...row, week_id:w.data.id, day_of_week:dayIndex(d)+1, position:((last.data&&last.data[0]?.position)||0)+1 });
+      if (!r.error) ok++;
+    }
+    done(); await loadWeek(); renderTrainer();
+    toast(ok===days.length ? `Copied to ${ok} day${ok>1?'s':''}` : `Copied to ${ok} of ${days.length} days`);
+  };
+  draw();
 }
 
 async function ensureWeek(){
