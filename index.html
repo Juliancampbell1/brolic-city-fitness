@@ -300,13 +300,13 @@ function groupByDate(list){ const m = {}; list.forEach(e => (m[e.date] = m[e.dat
 
 /* Simplicity Model links for the video box */
 const SIMPLICITY = [
-  ['Biceps', ['dumbbell-curl','high-cable-curl','mid-cable-curl','low-cable-curl']],
-  ['Triceps', ['dumbbell-kickback','cable-pushdown','cable-forward-extension','overhead-cable-extension']],
-  ['Chest', ['dumbbell-fly','high-to-low-cable-fly','cable-fly','low-to-high-cable-fly']],
-  ['Rear delts', ['bent-over-reverse-fly','high-cable-reverse-fly','cable-reverse-fly']],
-  ['Hamstrings', ['dumbbell-leg-curl','standing-cable-leg-curl']],
-  ['Quads', ['seated-dumbbell-leg-extension','seated-cable-leg-extension']],
-  ['Calves and shins', ['dumbbell-calf-raise','seated-dumbbell-tibialis-raise','cable-tibialis-raise']]
+  ['Biceps', ['dumbbell-curl','high-cable-curl','mid-cable-curl','low-cable-curl','high-band-curl','mid-band-curl','low-band-curl']],
+  ['Triceps', ['dumbbell-kickback','cable-pushdown','cable-forward-extension','overhead-cable-extension','band-pushdown','band-forward-extension','overhead-band-extension']],
+  ['Chest', ['dumbbell-fly','high-to-low-cable-fly','cable-fly','low-to-high-cable-fly','high-to-low-band-fly','band-fly','low-to-high-band-fly']],
+  ['Rear delts', ['bent-over-reverse-fly','high-cable-reverse-fly','cable-reverse-fly','high-band-reverse-fly','band-reverse-fly']],
+  ['Hamstrings', ['dumbbell-leg-curl','standing-cable-leg-curl','standing-band-leg-curl']],
+  ['Quads', ['seated-dumbbell-leg-extension','seated-cable-leg-extension','seated-band-leg-extension']],
+  ['Calves and shins', ['dumbbell-calf-raise','seated-dumbbell-tibialis-raise','cable-tibialis-raise','band-tibialis-raise']]
 ];
 const simplicityUrl = slug => new URL('simplicity.html#' + slug, location.href).href;
 const slugLabel = s => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g,' ');
