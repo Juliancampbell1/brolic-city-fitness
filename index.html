@@ -112,6 +112,9 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .effortlab span{color:var(--orange);background:var(--blue);border-radius:8px;padding:2px 8px;margin-left:6px;font-size:14px}
 .ebar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
 .ebar i{display:block;height:100%;background:var(--orange)}
+/* muscles targeted thumbnail (bodymap.js) */
+.mtbox{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1f1f1f;color:#fff;border-radius:16px;padding:10px 16px;margin-bottom:12px;text-decoration:none;font-weight:700;font-size:17px;min-height:56px}
+.mtbox .bcfmap{width:96px;height:auto;flex-shrink:0}
 /* patron exercise row with See how */
 .exitem{display:flex;align-items:stretch;gap:8px}
 .exitem .item{flex:1 1 auto;min-width:0}
@@ -172,6 +175,7 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 <body>
 <div id="app"></div>
 
+<script src="bodymap.js"></script>
 <script>
 /* ---------- Settings ---------- */
 const SUPABASE_URL = 'https://vgtsrnxrnejqspfayuic.supabase.co';
@@ -301,12 +305,13 @@ function groupByDate(list){ const m = {}; list.forEach(e => (m[e.date] = m[e.dat
 /* Simplicity Model links for the video box */
 const SIMPLICITY = [
   ['Biceps', ['dumbbell-curl','high-cable-curl','mid-cable-curl','low-cable-curl','high-band-curl','mid-band-curl','low-band-curl']],
-  ['Triceps', ['dumbbell-kickback','cable-pushdown','cable-forward-extension','overhead-cable-extension','band-pushdown','band-forward-extension','overhead-band-extension']],
+  ['Triceps', ['dumbbell-kickback','cable-pushdown','cable-forward-extension','overhead-cable-extension','band-pushdown','high-overhead-band-extension','band-forward-extension','overhead-band-extension']],
   ['Chest', ['dumbbell-fly','high-to-low-cable-fly','cable-fly','low-to-high-cable-fly','high-to-low-band-fly','band-fly','low-to-high-band-fly']],
-  ['Rear delts', ['bent-over-reverse-fly','high-cable-reverse-fly','cable-reverse-fly','high-band-reverse-fly','band-reverse-fly']],
-  ['Hamstrings', ['dumbbell-leg-curl','standing-cable-leg-curl','standing-band-leg-curl']],
-  ['Quads', ['seated-dumbbell-leg-extension','seated-cable-leg-extension','seated-band-leg-extension']],
-  ['Calves and shins', ['dumbbell-calf-raise','seated-dumbbell-tibialis-raise','cable-tibialis-raise','band-tibialis-raise']]
+  ['Back', ['bent-over-reverse-fly','high-cable-reverse-fly','cable-reverse-fly','high-band-reverse-fly','band-reverse-fly']],
+  ['Hamstrings', ['standing-cable-leg-curl','lying-band-leg-curl','machine-leg-curl']],
+  ['Quads', ['cable-goblet-squat','seated-cable-leg-extension','seated-band-leg-extension','machine-leg-extension']],
+  ['Calves', ['bodyweight-calf-raise','dumbbell-calf-raise','leg-press-calf-raise']],
+  ['Tibialis', ['wall-tibialis-raise','band-tibialis-raise']]
 ];
 const simplicityUrl = slug => new URL('simplicity.html#' + slug, location.href).href;
 const slugLabel = s => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g,' ');
@@ -414,6 +419,7 @@ function showExercise(e, vocab){
       <div class="detailbox"><div class="flab">EQ setup</div><div class="fval">${esc(e.eq_setup || '-')}</div></div>
     </div>
     ${e.note ? `<div class="detailbox"><div class="flab">Note</div><div class="fval">${esc(e.note)}</div></div>` : ''}
+    ${(()=>{const u=safeUrl(e.video_url)||'';const mm=u.match(/simplicity\.html#([a-z0-9-]+)$/);const set=mm&&window.BCFMap&&BCFMap.forSlug(mm[1]);return set?`<a class="mtbox" href="${esc(u)}" target="_blank" rel="noopener"><span>Muscles targeted</span>${BCFMap.svg(set,{thumb:true,label:'Muscles targeted'})}</a>`:''})()}
     ${safeUrl(e.video_url) ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:var(--blue);color:var(--orange)" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener">${icon.play} See how</a>` : ''}
     <div class="idea">Know what the muscle does. Then put it into that action, rep after rep.</div>`);
   s.querySelector('[data-close]').onclick = closeSheet;
