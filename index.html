@@ -102,6 +102,49 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .defn{background:var(--blue);color:#fff;border-radius:14px;padding:12px 14px;margin-top:10px}
 .defn b{display:block;margin-bottom:2px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid3 .field input{text-align:center}
+/* effort picker */
+.effort{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.effort button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px;padding:0}
+.effort button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--orange)}
+.effortlab{font-weight:700;color:var(--blue)}
+.effortlab span{color:var(--orange);background:var(--blue);border-radius:8px;padding:2px 8px;margin-left:6px;font-size:14px}
+.ebar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.ebar i{display:block;height:100%;background:var(--orange)}
+/* patron exercise row with See how */
+.exitem{display:flex;align-items:stretch;gap:8px}
+.exitem .item{flex:1 1 auto;min-width:0}
+.seehow{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;border-radius:16px;background:var(--blue);color:var(--orange);font-weight:700;font-size:15px;padding:0 14px;text-decoration:none;min-height:44px}
+.vidpick{margin-top:6px}
+/* week / 30-day toggle */
+.seg{display:flex;background:var(--ground);border-radius:22px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:18px;background:transparent;font-weight:700;font-size:15px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:var(--orange)}
+.top .seg{background:var(--blue-2);margin:14px 0 0}
+.top .seg button{color:var(--blue-soft)}
+.top .seg button[aria-pressed="true"]{background:var(--orange);color:var(--blue)}
+/* calendar */
+.calnav{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.calnav .btn.small{flex:1;padding:0 8px;min-height:42px}
+.callabel{font-weight:700;text-align:center;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.calhd{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0}
+.calday{min-height:74px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:3px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--ink)}
+.calday.mid{background:var(--orange-soft);border-color:var(--orange)}
+.calday.past .num{color:var(--muted)}
+.calday.today{border:2.5px solid var(--blue);box-shadow:inset 0 0 0 2px var(--orange)}
+.calday .num{font-size:12px;font-weight:700;line-height:1.2}
+.calday .num em{font-style:normal;font-size:10px;color:var(--orange);background:var(--blue);border-radius:4px;padding:0 3px;margin-right:2px}
+.calday.today .num{color:var(--blue)}
+.cchip{display:block;font-size:10px;font-weight:700;line-height:1.3;border-radius:4px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmore{font-size:10px;color:var(--muted);font-weight:700}
+.kleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin-top:10px}
+.kleg span{display:inline-flex;align-items:center;gap:5px}
+.kleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.colorrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--ground)}
+.colorrow input[type=color]{width:56px;height:40px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+@media (min-width:520px){ .calday{min-height:90px} .cchip{font-size:11px} }
 .idea{background:var(--orange-soft);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:15px}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--blue);color:#fff;padding:12px 18px;border-radius:24px;font-weight:600;z-index:30}
@@ -198,10 +241,80 @@ function linkTerms(text, vocab){
   return out + esc(text.slice(last));
 }
 
+/* ---------- Exercise fields ---------- */
+const effortText = n => n ? `${n}/10, about ${n*10}%` : '';
+function doseText(e){
+  const p = [];
+  if (e.sets && e.reps) p.push(`${e.sets} x ${e.reps}`);
+  else { if (e.sets) p.push(`${e.sets} sets`); if (e.reps) p.push(`${e.reps} reps`); }
+  if (e.seconds) p.push(`${e.seconds}s${(e.sets||e.reps) ? ' hold' : ''}`);
+  if (!p.length && !e.note && e.type_time) p.push(e.type_time); // not converted yet
+  return p.join(', ');
+}
+/* Old pages and copies still read type_time, so keep a summary in it */
+const typeTimeFor = r => [doseText({ ...r, type_time:null }), r.note].filter(Boolean).join(' ') || null;
+
+/* ---------- Activity types and colors ---------- */
+const KINDS = [['push','Push','#C0392B'],['pull','Pull','#E67E22'],['legs','Legs','#C69C6C'],['core','Core','#6B6B6B'],['cardio','Cardio','#2E6DB4'],['mobility','Mobility','#2E8B57']];
+const KIND_NAME = Object.fromEntries(KINDS.map(k=>[k[0],k[1]]));
+/* No type picked yet: make a best guess from the name so older exercises still get a color */
+function kindOf(e){
+  if (e.kind) return e.kind;
+  const t = `${e.what||''} ${e.why_action||''}`.toLowerCase();
+  if (/reverse fly|curl|row|pull|chin|lat |shrug|deadlift/.test(t)) return 'pull';
+  if (/press|push|dip|fly|kickback|extension|raise/.test(t)) return 'push';
+  return '';
+}
+const kindColor = (k, colors) => (colors && colors[k]) || (KINDS.find(x=>x[0]===k)||[])[2] || '#BDBDBD';
+function inkOn(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex||''); if (!m) return '#000';
+  const n = parseInt(m[1],16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  return (0.299*r + 0.587*g + 0.114*b) > 150 ? '#000' : '#fff';
+}
+const kindLegend = colors => `<div class="kleg">${KINDS.map(k=>`<span><i style="background:${esc(kindColor(k[0],colors))}"></i>${k[1]}</span>`).join('')}</div>`;
+
+/* ---------- 30-day calendar (2 weeks before + current week + 2 weeks after) ---------- */
+const calRange = center => ({ from: addDays(center,-14), to: addDays(center,20) });
+function calendarHtml(center, byDate, colors){
+  const { from, to } = calRange(center), today = ymd(new Date()), mid = ymd(center);
+  let cells = '';
+  for (let i = 0; i < 35; i++){
+    const d = addDays(from, i), key = ymd(d), list = byDate[key] || [];
+    const cls = ['calday', key===today?'today':'', ymd(mondayOf(d))===mid?'mid':'', key<today?'past':''].filter(Boolean).join(' ');
+    const showMonth = i===0 || d.getDate()===1;
+    cells += `<button type="button" class="${cls}" data-cal="${key}" aria-label="${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${list.length?`, ${list.length} exercise${list.length>1?'s':''}`:''}${key===today?', today':''}">
+      <span class="num">${showMonth?`<em>${d.toLocaleDateString('en-US',{month:'short'})}</em>`:''}${d.getDate()}</span>
+      ${list.slice(0,3).map(e=>{ const c = kindColor(kindOf(e), colors); return `<span class="cchip" style="background:${esc(c)};color:${inkOn(c)}">${esc(e.what)}</span>`; }).join('')}
+      ${list.length>3?`<span class="cmore">+${list.length-3} more</span>`:''}
+    </button>`;
+  }
+  return `<div class="callabel">${shortDate(from)} to ${shortDate(to)}</div>
+    <div class="cal" role="group" aria-label="30-day calendar">${DAYS.map(n=>`<div class="calhd">${n}</div>`).join('')}${cells}</div>`;
+}
+const calNavHtml = () => `<div class="calnav">
+    <button class="btn small ghost" id="calPrev" aria-label="Back one week">${icon.left} Week</button>
+    <button class="btn small" id="calToday">Today</button>
+    <button class="btn small ghost" id="calNext" aria-label="Forward one week">Week ${icon.right}</button></div>`;
+const segHtml = view => `<div class="seg" role="group" aria-label="View"><button type="button" data-view="week" aria-pressed="${view!=='month'}">Week</button><button type="button" data-view="month" aria-pressed="${view==='month'}">30 days</button></div>`;
+function groupByDate(list){ const m = {}; list.forEach(e => (m[e.date] = m[e.date] || []).push(e)); return m; }
+
+/* Simplicity Model links for the video box */
+const SIMPLICITY = [
+  ['Biceps', ['dumbbell-curl','high-cable-curl','mid-cable-curl','low-cable-curl']],
+  ['Triceps', ['dumbbell-kickback','cable-pushdown','cable-forward-extension','overhead-cable-extension']],
+  ['Chest', ['dumbbell-fly','high-to-low-cable-fly','cable-fly','low-to-high-cable-fly']],
+  ['Rear delts', ['bent-over-reverse-fly','high-cable-reverse-fly','cable-reverse-fly']],
+  ['Hamstrings', ['dumbbell-leg-curl','standing-cable-leg-curl']],
+  ['Quads', ['seated-dumbbell-leg-extension','seated-cable-leg-extension']],
+  ['Calves and shins', ['dumbbell-calf-raise','seated-dumbbell-tibialis-raise','cable-tibialis-raise']]
+];
+const simplicityUrl = slug => new URL('simplicity.html#' + slug, location.href).href;
+const slugLabel = s => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g,' ');
+
 /* ======================================================
    PATRON VIEW  (opened from a private link: ?p=CODE)
    ====================================================== */
-const P = { token:null, week:mondayOf(new Date()), day:dayIndex(new Date()), data:null };
+const P = { token:null, week:mondayOf(new Date()), day:dayIndex(new Date()), data:null, view:'week', calCenter:mondayOf(new Date()), cal:null };
 
 async function patronLoad(){
   const { data, error } = await sb.rpc('get_patron_page', { p_token: P.token, p_week_start: ymd(P.week) });
@@ -211,6 +324,40 @@ async function patronLoad(){
     return;
   }
   P.data = data; patronRender();
+}
+
+async function patronLoadCal(){
+  const { from, to } = calRange(P.calCenter);
+  const { data, error } = await sb.rpc('get_patron_range', { p_token: P.token, p_from: ymd(from), p_to: ymd(to) });
+  P.cal = error ? { exercises:[], type_colors:{} } : data;
+  if (error) toast('Couldn\u2019t load the calendar');
+  patronRenderCal();
+}
+
+function patronRenderCal(){
+  const d = P.data, c = P.cal || { exercises:[], type_colors:{} };
+  app.innerHTML = `
+  <header class="top"><div class="wrap">
+    <div class="row">${logoHtml()}<div><div class="hello">Hi, ${esc(d.first_name)}</div><div class="sub">${BUSINESS}</div></div></div>
+    ${segHtml('month')}
+  </div></header>
+  <main class="wrap" style="padding-bottom:40px">
+    ${calNavHtml()}
+    ${calendarHtml(P.calCenter, groupByDate(c.exercises), c.type_colors)}
+    ${kindLegend(c.type_colors)}
+    <p class="hint">Tap a day to see the full plan for it.</p>
+  </main>`;
+  bindSeg(v => { P.view = v; v==='month' ? patronLoadCal() : patronRender(); });
+  document.getElementById('calPrev').onclick = () => { P.calCenter = addDays(P.calCenter,-7); patronLoadCal(); };
+  document.getElementById('calNext').onclick = () => { P.calCenter = addDays(P.calCenter,7); patronLoadCal(); };
+  document.getElementById('calToday').onclick = () => { P.calCenter = mondayOf(new Date()); patronLoadCal(); };
+  app.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => {
+    const day = parseYmd(b.dataset.cal); P.week = mondayOf(day); P.day = dayIndex(day); P.view = 'week'; patronLoad();
+  });
+}
+
+function bindSeg(onPick){
+  app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-pressed')!=='true') onPick(b.dataset.view); });
 }
 
 function patronRender(){
@@ -232,13 +379,14 @@ function patronRender(){
     <div class="days" role="group" aria-label="Day of the week">
       ${DAYS.map((n,i)=>`<button class="day" data-day="${i}" aria-pressed="${i===P.day}" aria-label="${DAYS_LONG[i]} ${shortDate(addDays(P.week,i))}"><small>${n}</small><b>${addDays(P.week,i).getDate()}</b>${(exDays.has(i)||actDays.has(i))?'<span class="pip"></span>':''}</button>`).join('')}
     </div>
+    ${segHtml('week')}
   </div></header>
   <main class="wrap">
     <h2 class="dayhead">${DAYS_LONG[P.day]}, ${shortDate(dayDate)}</h2>
     <div class="legend"><span><span class="dot"></span>Training plan</span><span><span class="dot o"></span>My activity</span></div>
     ${d.notes ? `<div class="note"><div class="flab">This week</div>${esc(d.notes)}</div>` : ''}
     <div class="list">
-      ${dayEx.map((e,i)=>`<button class="item" data-ex="${d.exercises.indexOf(e)}"><span class="dot"></span><span class="txt"><span class="t">${esc(e.what)}</span><span class="m">${esc([e.type_time,e.eq].filter(Boolean).join(', '))}</span></span>${icon.right}</button>`).join('')}
+      ${dayEx.map((e,i)=>`<div class="exitem"><button class="item" data-ex="${d.exercises.indexOf(e)}"><span class="dot" style="background:${esc(kindColor(kindOf(e), d.type_colors))}"></span><span class="txt"><span class="t">${esc(e.what)}</span><span class="m">${esc([doseText(e) || e.note, e.effort?`effort ${e.effort}/10`:'', e.eq].filter(Boolean).join(', '))}</span></span>${icon.right}</button>${safeUrl(e.video_url) ? `<a class="seehow" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener" aria-label="See how to do ${esc(e.what)}">${icon.play}See how</a>` : ''}</div>`).join('')}
       ${dayActs.map(a=>`<div class="item act"><span class="dot o"></span><span class="txt"><span class="t">${esc(a.activity)}</span><span class="m">${esc([a.action,a.duration].filter(Boolean).join(', '))}</span></span><span class="tag">You logged</span></div>`).join('')}
       ${(!dayEx.length && !dayActs.length) ? `<div class="empty">Nothing on the plan for this day. Did you move anyway? Tap Add activity.</div>` : ''}
     </div>
@@ -250,17 +398,23 @@ function patronRender(){
   app.querySelectorAll('.day').forEach(b => b.onclick = () => { P.day = +b.dataset.day; patronRender(); });
   app.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => showExercise(d.exercises[+b.dataset.ex], d.joint_actions));
   document.getElementById('addAct').onclick = addActivitySheet;
+  bindSeg(v => { P.view = v; P.calCenter = P.week; patronLoadCal(); });
 }
 
 function showExercise(e, vocab){
   const s = openSheet(`
     <div class="sheethead"><h2>${esc(e.what)}</h2><button class="iconbtn light" data-close aria-label="Close">${icon.close}</button></div>
     ${e.why_action ? `<div class="detailbox"><div class="flab">Why/Action</div><div class="fval">${linkTerms(e.why_action, vocab)}</div><div id="defn"></div></div>` : ''}
+    ${(e.sets||e.reps||e.seconds) ? `<div class="grid3" style="margin-bottom:12px">
+      ${[['Sets',e.sets],['Reps',e.reps],['Seconds',e.seconds]].map(([l,v])=>`<div class="detailbox" style="margin:0;text-align:center"><div class="flab">${l}</div><div class="fval" style="font-weight:700">${esc(v||'-')}</div></div>`).join('')}
+    </div>` : (!e.note ? `<div class="detailbox"><div class="flab">Sets and reps</div><div class="fval">${esc(e.type_time || 'Ask your trainer')}</div></div>` : '')}
+    ${e.effort ? `<div class="detailbox"><div class="flab">Effort</div><div class="fval effortlab">${e.effort} of 10<span>about ${e.effort*10}%</span></div><div class="ebar"><i style="width:${e.effort*10}%"></i></div></div>` : ''}
     <div class="grid2">
-      <div class="detailbox"><div class="flab">Type/Time</div><div class="fval">${esc(e.type_time || 'Ask your trainer')}</div></div>
       <div class="detailbox"><div class="flab">EQ</div><div class="fval">${esc(e.eq || 'None')}</div></div>
+      <div class="detailbox"><div class="flab">EQ setup</div><div class="fval">${esc(e.eq_setup || '-')}</div></div>
     </div>
-    ${safeUrl(e.video_url) ? `<a class="btn ghost" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener">${icon.play} Watch how</a>` : ''}
+    ${e.note ? `<div class="detailbox"><div class="flab">Note</div><div class="fval">${esc(e.note)}</div></div>` : ''}
+    ${safeUrl(e.video_url) ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:var(--blue);color:var(--orange)" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener">${icon.play} See how</a>` : ''}
     <div class="idea">Know what the muscle does. Then put it into that action, rep after rep.</div>`);
   s.querySelector('[data-close]').onclick = closeSheet;
   s.querySelectorAll('.term').forEach(t => t.onclick = () => {
@@ -314,7 +468,7 @@ function addActivitySheet(){
 /* ======================================================
    TRAINER VIEW  (the page with no ?p= code)
    ====================================================== */
-const T = { patrons:[], patronId:null, week:mondayOf(new Date()), day:dayIndex(new Date()), weekRow:null, exercises:[], acts:[], vocab:[] };
+const T = { patrons:[], patronId:null, week:mondayOf(new Date()), day:dayIndex(new Date()), weekRow:null, exercises:[], acts:[], vocab:[], view:'week', calCenter:mondayOf(new Date()), calEx:[] };
 
 async function trainerStart(){
   const { data: ok } = TRAINER_KEY ? await sb.rpc('is_trainer') : { data:false };
@@ -351,6 +505,19 @@ async function loadWeek(){
   T.acts = a.data || [];
 }
 
+async function loadCal(){
+  T.calEx = [];
+  if (!T.patronId) return;
+  const { from, to } = calRange(T.calCenter);
+  const w = await sb.from('plan_weeks').select('id,week_start').eq('patron_id', T.patronId).gte('week_start', ymd(addDays(from,-6))).lte('week_start', ymd(to));
+  const weeks = w.data || [];
+  if (!weeks.length) return;
+  const e = await sb.from('plan_exercises').select('week_id,day_of_week,position,what,why_action,kind').in('week_id', weeks.map(x=>x.id)).order('position');
+  const start = Object.fromEntries(weeks.map(x=>[x.id, x.week_start]));
+  T.calEx = (e.data||[]).map(x => ({ ...x, date: ymd(addDays(parseYmd(start[x.week_id]), x.day_of_week-1)) }))
+    .filter(x => x.date >= ymd(from) && x.date <= ymd(to)).sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.position - b.position);
+}
+
 const patronLink = p => `${location.origin}${location.pathname}?p=${p.link_token}`;
 
 function renderTrainer(){
@@ -369,8 +536,21 @@ function renderTrainer(){
       ${p ? `<div class="linkbox">${esc(patronLink(p))}</div>
         <div class="rowflex"><button class="btn small" id="copyL">Copy their link</button><a class="btn small ghost" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(patronLink(p))}" target="_blank" rel="noopener">See their page</a><button class="linkbtn danger" id="newL">Make a new link</button></div>` : ''}
     </section>
-    ${p ? `
+    ${p && T.view==='month' ? `
     <section class="panel">
+      ${segHtml('month')}
+      ${calNavHtml()}
+      ${calendarHtml(T.calCenter, groupByDate(T.calEx), p.type_colors)}
+      ${kindLegend(p.type_colors)}
+      <p class="hint">Tap a day to open it in the editor.</p>
+    </section>
+    <section class="panel"><h3>Activity colors for ${esc(p.full_name.split(' ')[0])}</h3>
+      ${KINDS.map(k=>`<div class="colorrow"><label for="col-${k[0]}">${k[1]}</label><input type="color" id="col-${k[0]}" data-kind="${k[0]}" value="${esc(kindColor(k[0], p.type_colors))}"></div>`).join('')}
+      <button class="linkbtn" id="colReset">Reset to default colors</button>
+    </section>` : ''}
+    ${p && T.view!=='month' ? `
+    <section class="panel">
+      ${segHtml('week')}
       <div class="weeknav" style="margin:0 0 12px">
         <button class="iconbtn light" id="prevW" aria-label="Previous week">${icon.left}</button>
         <div class="weeklabel">Week of ${shortDate(T.week)}</div>
@@ -381,9 +561,9 @@ function renderTrainer(){
         ${DAYS.map((n,i)=>`<button class="day" style="border-color:var(--line);color:var(--ink)" data-day="${i}" aria-pressed="${i===T.day}"><small style="color:var(--muted)">${n}</small><b>${addDays(T.week,i).getDate()}</b>${T.exercises.some(e=>e.day_of_week-1===i)?'<span class="pip" style="background:var(--muted)"></span>':''}</button>`).join('')}
       </div>
     </section>
-    <section class="panel"><h3>${DAYS_LONG[T.day]} plan</h3>
+    <section class="panel" id="dayPlan"><h3>${DAYS_LONG[T.day]} plan</h3>
       <div class="list">
-        ${dayEx.map(e=>`<div class="exrow"><span class="txt"><span class="t" style="font-weight:600;display:block">${esc(e.what)}</span><span class="hint">${esc([e.why_action,e.type_time,e.eq].filter(Boolean).join(', '))}</span></span>
+        ${dayEx.map(e=>`<div class="exrow"><span class="txt"><span class="t" style="font-weight:600;display:block">${esc(e.what)}</span><span class="hint">${esc([KIND_NAME[e.kind], e.why_action, doseText(e), e.note, e.effort?`effort ${effortText(e.effort)}`:'', e.eq, e.eq_setup].filter(Boolean).join(', '))}</span></span>
           <button class="linkbtn" data-edit="${e.id}">Edit</button><button class="linkbtn danger" data-del="${e.id}">Delete</button></div>`).join('') || '<p class="hint">No exercises on this day yet.</p>'}
       </div>
       <button class="btn ghost" id="addEx" style="margin-top:12px">Add exercise</button>
@@ -412,7 +592,12 @@ function renderTrainer(){
     T.patronId = data.id; await loadPatrons(); renderTrainer(); toast('Patron added');
   };
   if (!p) return;
-  document.getElementById('pSel').onchange = async ev => { T.patronId = ev.target.value; await loadWeek(); renderTrainer(); };
+  document.getElementById('pSel').onchange = async ev => { T.patronId = ev.target.value; await loadWeek(); if (T.view==='month') await loadCal(); renderTrainer(); };
+  bindSeg(async v => {
+    T.view = v;
+    if (v === 'month'){ T.calCenter = T.week; await loadCal(); }
+    renderTrainer();
+  });
   document.getElementById('copyL').onclick = async () => { try { await navigator.clipboard.writeText(patronLink(p)); toast('Link copied'); } catch { toast('Press and hold the link to copy it'); } };
   document.getElementById('newL').onclick = async () => {
     if (!confirm(`Make a new link for ${p.full_name}? Their old link will stop working.`)) return;
@@ -420,6 +605,25 @@ function renderTrainer(){
     if (error) return toast('Couldn\u2019t make a new link');
     await loadPatrons(); renderTrainer(); toast('New link made');
   };
+  if (T.view === 'month'){
+    const moveCal = async c => { T.calCenter = c; await loadCal(); renderTrainer(); };
+    document.getElementById('calPrev').onclick = () => moveCal(addDays(T.calCenter,-7));
+    document.getElementById('calNext').onclick = () => moveCal(addDays(T.calCenter,7));
+    document.getElementById('calToday').onclick = () => moveCal(mondayOf(new Date()));
+    app.querySelectorAll('[data-cal]').forEach(b => b.onclick = async () => {
+      const day = parseYmd(b.dataset.cal); T.week = mondayOf(day); T.day = dayIndex(day); T.view = 'week';
+      await loadWeek(); renderTrainer();
+      const plan = document.getElementById('dayPlan'); if (plan) plan.scrollIntoView({ block:'start' });
+    });
+    const saveColors = async colors => {
+      const { error } = await sb.from('patrons').update({ type_colors: colors }).eq('id', p.id);
+      if (error) return toast('Couldn\u2019t save colors');
+      p.type_colors = colors; renderTrainer(); toast('Colors saved');
+    };
+    app.querySelectorAll('input[data-kind]').forEach(inp => inp.onchange = () => saveColors({ ...(p.type_colors||{}), [inp.dataset.kind]: inp.value }));
+    document.getElementById('colReset').onclick = () => saveColors({});
+    return;
+  }
   document.getElementById('prevW').onclick = async () => { T.week = addDays(T.week,-7); await loadWeek(); renderTrainer(); };
   document.getElementById('nextW').onclick = async () => { T.week = addDays(T.week,7); await loadWeek(); renderTrainer(); };
   document.getElementById('copyW').onclick = async () => {
@@ -462,19 +666,48 @@ function exerciseSheet(ex){
     <div class="field"><label for="eWhy">Why/Action</label><input id="eWhy" type="text" list="actList" value="${esc(ex?.why_action||'')}" placeholder="Biceps: flexion at the elbow">
       <span class="hint">Action words like ${T.vocab.slice(0,4).join(', ')} become tappable definitions on their page.</span>
       <datalist id="actList">${T.vocab.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
-    <div class="grid2">
-      <div class="field"><label for="eType">Type/Time</label><input id="eType" type="text" value="${esc(ex?.type_time||'')}" placeholder="3 x 10"></div>
-      <div class="field"><label for="eEq">EQ</label><input id="eEq" type="text" value="${esc(ex?.eq||'')}" placeholder="Dumbbells"></div>
+    <div class="field"><span class="flabel">Activity type</span>
+      <div class="chips" id="eKind">${[['','Auto'],...KINDS].map(k=>`<button type="button" class="chip" data-k="${k[0]}" aria-pressed="${(ex?.kind||'')===k[0]}">${k[1]}</button>`).join('')}</div>
+      <span class="hint">Sets the color on the 30-day calendar. Auto guesses from the name.</span></div>
+    <div class="grid3">
+      <div class="field"><label for="eSets">Sets</label><input id="eSets" type="text" inputmode="numeric" maxlength="20" value="${esc(ex?.sets||'')}" placeholder="3"></div>
+      <div class="field"><label for="eReps">Reps</label><input id="eReps" type="text" inputmode="numeric" maxlength="20" value="${esc(ex?.reps||'')}" placeholder="10"></div>
+      <div class="field"><label for="eSecs">Seconds</label><input id="eSecs" type="text" inputmode="numeric" maxlength="20" value="${esc(ex?.seconds||'')}" placeholder="30"></div>
     </div>
-    <div class="field"><label for="eVid">Video link</label><input id="eVid" type="url" value="${esc(ex?.video_url||'')}" placeholder="Paste a link"></div>
+    <p class="hint" style="margin:-8px 0 14px">Seconds is for holds and timed work.</p>
+    <div class="field"><span class="flabel">Effort <span class="effortlab" id="eEffLab" style="font-weight:600">${ex?.effort ? `<span>about ${ex.effort*10}%</span>` : '<span class="hint" style="font-weight:400">tap 1 to 10</span>'}</span></span>
+      <div class="effort" id="eEff" role="group" aria-label="Effort 1 to 10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-eff="${n}" aria-pressed="${ex?.effort===n}" aria-label="Effort ${n}, about ${n*10}%">${n}</button>`).join('')}</div></div>
+    <div class="grid2">
+      <div class="field"><label for="eEq">EQ</label><input id="eEq" type="text" value="${esc(ex?.eq||'')}" placeholder="Dumbbells"></div>
+      <div class="field"><label for="eEqSet">EQ setup</label><input id="eEqSet" type="text" value="${esc(ex?.eq_setup||'')}" placeholder="Pulley low, standing, elbows at sides"></div>
+    </div>
+    <div class="field"><label for="eNote">Note</label><input id="eNote" type="text" maxlength="300" value="${esc(ex?.note||'')}" placeholder="Anything else, like AMRAP or a superset"></div>
+    <div class="field"><label for="eVid">Video link</label><input id="eVid" type="url" value="${esc(ex?.video_url||'')}" placeholder="Paste a link">
+      <select id="eVidPick" class="vidpick" aria-label="Or pick a Simplicity Model video"><option value="">Or pick from the Simplicity Model</option>
+        ${SIMPLICITY.map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(s=>`<option value="${s}" ${(ex?.video_url||'').endsWith('simplicity.html#'+s)?'selected':''}>${esc(slugLabel(s))}</option>`).join('')}</optgroup>`).join('')}
+      </select></div>
     <p class="err" id="eErr" role="alert"></p>
     <button class="btn" id="eSave">${ex ? 'Save changes' : 'Add exercise'}</button>`);
   s.querySelector('[data-close]').onclick = closeSheet;
+  let kind = ex?.kind || '', effort = ex?.effort || null;
+  s.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    kind = b.dataset.k; s.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  s.querySelectorAll('[data-eff]').forEach(b => b.onclick = () => {
+    const n = +b.dataset.eff; effort = effort === n ? null : n;   // tap again to clear
+    s.querySelectorAll('[data-eff]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.eff === effort)));
+    s.querySelector('#eEffLab').innerHTML = effort ? `<span>about ${effort*10}%</span>` : '<span class="hint" style="font-weight:400">tap 1 to 10</span>';
+  });
+  const vid = s.querySelector('#eVid'), pickV = s.querySelector('#eVidPick');
+  pickV.onchange = () => { if (pickV.value) vid.value = simplicityUrl(pickV.value); };
+  vid.oninput = () => { pickV.value = ''; };   // typing your own link still works
   s.querySelector('#eSave').onclick = async () => {
     const what = s.querySelector('#eWhat').value.trim();
     if (!what){ s.querySelector('#eErr').textContent = 'Add the exercise name.'; return; }
-    const row = { what, why_action: s.querySelector('#eWhy').value.trim()||null, type_time: s.querySelector('#eType').value.trim()||null,
-      eq: s.querySelector('#eEq').value.trim()||null, video_url: s.querySelector('#eVid').value.trim()||null };
+    const val = id => s.querySelector(id).value.trim() || null;
+    const row = { what, why_action: val('#eWhy'), sets: val('#eSets'), reps: val('#eReps'), seconds: val('#eSecs'),
+      effort, kind: kind || null, eq: val('#eEq'), eq_setup: val('#eEqSet'), note: val('#eNote'), video_url: val('#eVid') };
+    row.type_time = typeTimeFor(row);
     let error;
     if (ex){ ({ error } = await sb.from('plan_exercises').update(row).eq('id', ex.id)); }
     else {
