@@ -419,7 +419,7 @@ function showExercise(e, vocab){
       <div class="detailbox"><div class="flab">EQ setup</div><div class="fval">${esc(e.eq_setup || '-')}</div></div>
     </div>
     ${e.note ? `<div class="detailbox"><div class="flab">Note</div><div class="fval">${esc(e.note)}</div></div>` : ''}
-    ${(()=>{const u=safeUrl(e.video_url)||'';const mm=u.match(/simplicity\.html#([a-z0-9-]+)$/);const set=mm&&window.BCFMap&&BCFMap.forSlug(mm[1]);return set?`<a class="mtbox" href="${esc(u)}" target="_blank" rel="noopener"><span>Muscles targeted</span>${BCFMap.svg(set,{thumb:true,label:'Muscles targeted'})}</a>`:''})()}
+    ${(()=>{const u=safeUrl(e.video_url)||'';const sl=window.BCFMap&&BCFMap.slugFromUrl(u);const set=sl&&BCFMap.forSlug(sl);return set?`<a class="mtbox" href="${esc(u)}" target="_blank" rel="noopener"><span>Muscles targeted</span>${BCFMap.svg(set,{thumb:true,label:'Muscles targeted'})}</a>`:''})()}
     ${safeUrl(e.video_url) ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:var(--blue);color:var(--orange)" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener">${icon.play} See how</a>` : ''}
     <div class="idea">Know what the muscle does. Then put it into that action, rep after rep.</div>`);
   s.querySelector('[data-close]').onclick = closeSheet;

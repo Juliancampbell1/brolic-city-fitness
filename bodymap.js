@@ -126,9 +126,29 @@
   var NICE = { hams: 'hamstrings', quads: 'quadriceps', tib: 'tibialis', delts: 'deltoids', hipflex: 'hip flexors',
     adductors: 'inner thighs', core: 'core', lowerback: 'lower back' };
   function nice(k) { return NICE[k] || k; }
-  function forSlug(slug) {
-    slug = ALIAS[slug] || slug;
-    return SETS[SLUGS[slug]] || null;
+  // tolerate hand-typed links: capitals, spaces, a trailing slash, underscores
+  function norm(slug) {
+    slug = decodeURIComponent(String(slug || '')).trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/\/+$/, '');
+    return ALIAS[slug] || slug;
   }
-  window.BCFMap = { svg: svg, legend: legend, forSlug: forSlug, sets: SETS, alias: ALIAS };
+  function forSlug(slug) { return SETS[SLUGS[norm(slug)]] || null; }
+  // slug from any Simplicity Model link: query strings and a missing .html are fine
+  function slugFromUrl(u) {
+    try {
+      var url = new URL(u, location.href);
+      if (!/\/simplicity(\.html)?\/?$/i.test(url.pathname)) return null;
+      var h = norm(url.hash.slice(1));
+      return SLUGS[h] ? h : null;
+    } catch (e) { return null; }
+  }
+  // closest known exercise for a link that didn't match, by shared words
+  function closest(slug) {
+    var words = norm(slug).split('-').filter(Boolean), best = null, score = 0;
+    Object.keys(SLUGS).forEach(function (k) {
+      var kw = k.split('-'), s = words.filter(function (w) { return kw.indexOf(w) > -1; }).length;
+      if (s > score) { score = s; best = k; }
+    });
+    return best;
+  }
+  window.BCFMap = { svg: svg, legend: legend, forSlug: forSlug, norm: norm, slugFromUrl: slugFromUrl, closest: closest, sets: SETS, alias: ALIAS };
 })();
