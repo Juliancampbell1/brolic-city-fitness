@@ -62,10 +62,10 @@
     'seated-dumbbell-tibialis-raise':'wall-tibialis-raise', 'cable-tibialis-raise':'band-tibialis-raise',
     'standing-band-leg-curl':'lying-band-leg-curl' };
   var STYLE = {
-    w: 'fill="#4AA3F0" stroke="#dff0ff" stroke-width=".9"',
+    w: 'fill="#FF8A3D" stroke="#fff1e6" stroke-width="1.1"',
     s: 'fill="#ece6d6" fill-opacity=".22" stroke="#ece6d6" stroke-width=".9" stroke-dasharray="2 1.5"',
     n: 'fill="#8f8b80" fill-opacity=".6"',
-    r: 'fill="url(#HATCH)" stroke="#E69F00" stroke-width=".6"'
+    r: 'fill="#4AA3F0" fill-opacity=".32" stroke="#4AA3F0" stroke-opacity=".6" stroke-width=".6"'
   };
   var LABEL = { w: 'Working', s: 'Secondary', n: 'Neutral', r: 'Relaxed' };
   var uid = 0;
@@ -122,7 +122,7 @@
     var label = opts.label || 'Muscles targeted, front and back';
     hid = 'bcfh' + (++uid);
     var defs = '<defs><pattern id="' + hid + '" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-      '<rect width="3" height="3" fill="#E69F00" fill-opacity=".28"/><rect width="1.3" height="3" fill="#E69F00"/></pattern></defs>';
+      '</pattern></defs>';
     return '<svg class="bcfmap' + (opts.thumb ? ' thumb' : '') + '" viewBox="0 0 214 220" role="img" aria-label="' + label + '">' + defs +
       figure(FRONT, roles, 0) + figure(BACK, roles, 114) + '</svg>';
   }
@@ -131,7 +131,7 @@
     ['w', 's', 'n', 'r'].forEach(function (role) {
       var items = (set[role] || []);
       if (!items.length) return;
-      o += '<span class="bcfkey ' + role + '"><i></i>' + LABEL[role] + ' · ' + items.map(nice).join(', ') + '</span>';
+      o += '<span class="bcfkey ' + role + '"><i></i><b>' + LABEL[role] + '</b> ' + items.map(nice).join(', ') + '</span>';
     });
     return o;
   }

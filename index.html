@@ -152,7 +152,28 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .calday.picked{background:var(--blue);border-color:var(--blue)}.calday.picked .num{color:var(--orange)}
 .movebar{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
 .movebar b{flex:1;font-size:15px}.movebar .btn{flex:none}
-.daysheet .exrow{align-items:center}
+.daysheet .exrow{align-items:center}.daysheet .linkbtn,.movedpanel .linkbtn{white-space:nowrap;flex-shrink:0}
+.sectlab{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.mvopts{display:grid;gap:8px}
+.mvopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:10px 14px;min-height:64px;color:var(--ink)}
+.mvopt b{display:block;font-size:17px}.mvopt .s{display:block;font-size:13px;color:var(--muted)}
+.mvopt .ic{width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--orange);display:grid;place-items:center;flex-shrink:0;font-weight:700}
+.mvopt:not(:disabled):hover{border-color:var(--blue)}
+.mvopt:disabled{opacity:.5;cursor:default}
+.pickrow{display:flex;align-items:center;gap:12px;background:var(--ground);border-radius:14px;padding:10px 14px;min-height:54px;font-weight:600}
+.pickrow input{width:22px;height:22px;accent-color:var(--blue);flex-shrink:0}
+.daysheet .dot{flex-shrink:0}
+.fromto{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center;margin-bottom:12px}
+.fromto div{background:var(--ground);border-radius:14px;padding:10px 8px;font-weight:700}
+.fromto div.to{background:var(--orange-soft);border:1.5px solid var(--orange)}
+.fromto small{display:block;font-size:11px;letter-spacing:.06em;color:var(--muted)}
+.fromto span{font-size:22px;font-weight:700}
+.calday.nogo{opacity:.35}
+.movebar small{display:block;font-weight:500;opacity:.85;font-size:13px}
+.toast{display:flex;align-items:center;gap:6px;max-width:calc(100% - 32px)}
+.toast button{border:0;background:none;color:var(--orange);font-weight:700;text-decoration:underline;padding:6px 4px;min-height:36px;flex-shrink:0}
+.movedpanel{border:2px solid var(--orange)}
+.movedpanel .exrow .hint{display:block}
 .mvgroup+.mvgroup{margin-top:12px}.mvghead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px;font-weight:600}.mvghead i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}.mvghead .btn{flex-shrink:0;white-space:nowrap}
 .movedtag{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--blue);background:var(--orange-soft);border:1px solid var(--orange);border-radius:999px;padding:2px 9px}
 .idea{background:var(--orange-soft);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:15px}
@@ -221,9 +242,12 @@ const icon = {
   close:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   play:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>'
 };
-function toast(msg){
-  const t = document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent = msg;
-  document.body.appendChild(t); setTimeout(()=>t.remove(), 2200);
+function toast(msg, action){
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const t = document.createElement('div'); t.className='toast'; t.setAttribute('role','status');
+  const span = document.createElement('span'); span.textContent = msg; t.appendChild(span);
+  if (action){ const b = document.createElement('button'); b.type='button'; b.textContent = action.label; b.onclick = () => { t.remove(); action.onClick(); }; t.appendChild(b); }
+  document.body.appendChild(t); setTimeout(()=>t.remove(), action ? 7000 : 2200);
 }
 function openSheet(html){
   closeSheet();
@@ -285,14 +309,14 @@ function inkOn(hex){
 const kindLegend = colors => `<div class="kleg">${KINDS.map(k=>`<span><i style="background:${esc(kindColor(k[0],colors))}"></i>${k[1]}</span>`).join('')}</div>`;
 
 /* ---------- 30-day calendar (2 weeks before + current week + 2 weeks after) ---------- */
-const CALMARK = { from:null, sel:null };   // highlight while moving or copying
+const CALMARK = { from:null, sel:null, min:null };   // highlight while moving or copying
 const calRange = center => ({ from: addDays(center,-14), to: addDays(center,20) });
 function calendarHtml(center, byDate, colors){
   const { from, to } = calRange(center), today = ymd(new Date()), mid = ymd(center);
   let cells = '';
   for (let i = 0; i < 35; i++){
     const d = addDays(from, i), key = ymd(d), list = byDate[key] || [];
-    const cls = ['calday', key===today?'today':'', ymd(mondayOf(d))===mid?'mid':'', key<today?'past':'', CALMARK.from===key?'movefrom':'', CALMARK.sel&&CALMARK.sel.has(key)?'picked':''].filter(Boolean).join(' ');
+    const cls = ['calday', key===today?'today':'', ymd(mondayOf(d))===mid?'mid':'', key<today?'past':'', CALMARK.from===key?'movefrom':'', CALMARK.sel&&CALMARK.sel.has(key)?'picked':'', CALMARK.min&&key<CALMARK.min?'nogo':''].filter(Boolean).join(' ');
     const showMonth = i===0 || d.getDate()===1;
     cells += `<button type="button" class="${cls}" data-cal="${key}" aria-label="${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${list.length?`, ${list.length} exercise${list.length>1?'s':''}`:''}${key===today?', today':''}">
       <span class="num">${showMonth?`<em>${d.toLocaleDateString('en-US',{month:'short'})}</em>`:''}${d.getDate()}</span>
@@ -358,7 +382,7 @@ function patronRenderCal(){
     ${calNavHtml()}
     ${calendarHtml(P.calCenter, groupByDate(c.exercises), c.type_colors)}
     ${kindLegend(c.type_colors)}
-    <p class="hint">Tap a day to see it, or to move it to a day that works better for you.</p>
+    <p class="hint">Tap a day to see it, or to move it to a day that works better for you. \u21bb means you moved it.</p>
   </main>`;
   bindSeg(v => { P.view = v; v==='month' ? patronLoadCal() : patronRender(); });
   document.getElementById('calPrev').onclick = () => { P.calCenter = addDays(P.calCenter,-7); patronLoadCal(); };
@@ -366,46 +390,94 @@ function patronRenderCal(){
   document.getElementById('calToday').onclick = () => { P.calCenter = mondayOf(new Date()); patronLoadCal(); };
   if (P.move){
     const bar = document.createElement('div'); bar.className = 'movebar'; bar.setAttribute('role','status');
-    bar.innerHTML = `<b>Tap the new day for ${esc(P.move.label)}</b><button class="btn small ghost" id="mvCancel" style="border-color:#fff;color:#fff">Cancel</button>`;
+    bar.innerHTML = `<b>Moving ${esc(P.move.label)}<small>from ${esc(medDate(parseYmd(P.move.from)))} \u00b7 tap the new day</small></b><button class="btn small ghost" id="mvCancel" style="border-color:#fff;color:#fff">Cancel</button>`;
     app.querySelector('main').prepend(bar);
-    document.getElementById('mvCancel').onclick = () => { P.move = null; CALMARK.from = null; patronRenderCal(); };
+    document.getElementById('mvCancel').onclick = () => { patronCancelMove(); patronRenderCal(); };
   }
-  app.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => P.move ? patronMoveTo(b.dataset.cal) : patronDaySheet(b.dataset.cal));
+  app.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => P.move ? patronConfirmMove(b.dataset.cal) : patronDaySheet(b.dataset.cal));
 }
 
-function patronDaySheet(key){
-  const list = (P.cal?.exercises || []).filter(e => e.date === key), day = parseYmd(key);
-  const long = day.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-  /* Group the day by type (push, pull, legs…) so a patron can move one group */
+const plural = (n, w='exercise') => `${n} ${w}${n===1?'':'s'}`;
+const medDate = d => d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+function dayGroups(list){
   const groups = [];
   list.forEach(e => { const k = kindOf(e) || 'other'; let g = groups.find(x=>x.k===k); if (!g) groups.push(g = { k, name: KIND_NAME[k] || 'Other', items: [] }); g.items.push(e); });
-  const showGroups = groups.length > 1;
-  const row = e => `<div class="exrow"><span class="txt"><span style="font-weight:600;display:block">${esc(e.what)}</span>${e.moved_from?`<span class="hint">You moved this from ${esc(shortDate(parseYmd(e.moved_from)))}</span>`:''}</span><button class="linkbtn" data-mvone="${esc(e.id)}">Move</button></div>`;
-  const body = groups.map(g => `<div class="mvgroup">${showGroups ? `<div class="mvghead"><span><i style="background:${esc(kindColor(g.k, P.cal?.type_colors))}"></i>${esc(g.name)}</span><button class="btn small ghost" data-mvgrp="${esc(g.k)}">Move ${esc(g.name.toLowerCase())}</button></div>` : ''}<div class="list">${g.items.map(row).join('')}</div></div>`).join('');
+  return groups;
+}
+function patronCancelMove(){ P.move = null; CALMARK.from = null; CALMARK.min = null; }
+
+/* Tap a day: see the plan, then move the whole day, one group, or picked exercises */
+function patronDaySheet(key, step){
+  const list = (P.cal?.exercises || []).filter(e => e.date === key), day = parseYmd(key), colors = P.cal?.type_colors;
+  const groups = dayGroups(list);
+  const long = day.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const dot = e => `<span class="dot" style="background:${esc(kindColor(kindOf(e), colors))}"></span>`;
+  const plan = list.map(e => `<div class="exrow">${dot(e)}<span class="txt"><span style="font-weight:600;display:block">${esc(e.what)}</span>${e.moved_from?`<span class="hint">↻ You moved this from ${esc(medDate(parseYmd(e.moved_from)))}</span>`:''}</span>${e.moved_from?`<button class="linkbtn" data-putback="${esc(e.id)}">Put back</button>`:''}</div>`).join('');
+  let body;
+  if (!list.length) body = `<div class="empty">Nothing planned on this day.</div>`;
+  else if (step === 'group') body = `<div class="sectlab">Which group should move?</div><div class="mvopts">${groups.map(g => { const c = kindColor(g.k, colors); return `<button class="mvopt" data-grp="${esc(g.k)}"><span class="ic" style="background:${esc(c)};color:${inkOn(c)}">${g.items.length}</span><span><b>${esc(g.name)}</b><span class="s">${esc(g.items.map(e=>e.what).join(', '))}</span></span></button>`; }).join('')}</div>
+      <button class="btn ghost" data-step="" style="margin-top:12px">Back</button>`;
+  else if (step === 'pick') body = `<div class="sectlab">Pick what should move</div><div class="list">${list.map(e=>`<label class="pickrow"><input type="checkbox" value="${esc(e.id)}">${dot(e)}<span>${esc(e.what)}</span></label>`).join('')}</div>
+      <button class="btn" id="pickGo" disabled style="margin-top:12px">Pick at least one</button>
+      <button class="btn ghost" data-step="" style="margin-top:10px">Back</button>`;
+  else body = `<div class="list">${plan}</div>
+      <div class="sectlab">Move to another day</div>
+      <div class="mvopts">
+        <button class="mvopt" data-opt="day"><span class="ic">1</span><span><b>The whole day</b><span class="s">All ${plural(list.length)}</span></span></button>
+        <button class="mvopt" data-opt="group" ${groups.length<2?'disabled':''}><span class="ic">2</span><span><b>One group</b><span class="s">${groups.length<2 ? `Everything today is ${esc(groups[0].name)}` : esc(groups.map(g=>g.name).join(', '))}</span></span></button>
+        <button class="mvopt" data-opt="pick"><span class="ic">3</span><span><b>Pick exercises</b><span class="s">Choose one or more</span></span></button>
+      </div>`;
   const s = openSheet(`<div class="sheethead"><h2>${esc(long)}</h2><button class="iconbtn light" data-close aria-label="Close">${icon.close}</button></div>
-    <div class="daysheet">${list.length ? `<p class="hint" style="margin:0 0 8px">Move one exercise${showGroups?', one group':''}, or the whole day.</p>${body}
-      <button class="btn" id="mvDay" style="margin-top:12px">Move this whole day</button>` : `<p class="hint">Nothing planned on this day.</p>`}
-    <button class="btn ghost" id="seeDay" style="margin-top:10px">See the full plan for this day</button></div>`);
+    <div class="daysheet">${body}
+    ${step ? '' : `<button class="btn ghost" id="seeDay" style="margin-top:16px">See the full plan for this day</button>`}</div>`);
   s.querySelector('[data-close]').onclick = closeSheet;
-  s.querySelector('#seeDay').onclick = () => { closeSheet(); P.week = mondayOf(day); P.day = dayIndex(day); P.view = 'week'; patronLoad(); };
-  const startMove = (label, ids) => { closeSheet(); P.move = { from:key, ids, label }; CALMARK.from = key; patronRenderCal(); };
-  const plural = n => `${n} exercise${n>1?'s':''}`;
-  const md = s.querySelector('#mvDay'); if (md) md.onclick = () => startMove(`this day (${plural(list.length)})`, null);
-  s.querySelectorAll('[data-mvgrp]').forEach(b => b.onclick = () => { const g = groups.find(x=>x.k===b.dataset.mvgrp); startMove(`${g.name.toLowerCase()} (${plural(g.items.length)})`, g.items.map(e=>e.id)); });
-  s.querySelectorAll('[data-mvone]').forEach(b => b.onclick = () => startMove(list.find(e=>e.id===b.dataset.mvone).what, [b.dataset.mvone]));
+  const see = s.querySelector('#seeDay'); if (see) see.onclick = () => { closeSheet(); P.week = mondayOf(day); P.day = dayIndex(day); P.view = 'week'; patronLoad(); };
+  s.querySelectorAll('[data-step]').forEach(b => b.onclick = () => patronDaySheet(key, b.dataset.step || null));
+  const startMove = (label, ids, whole) => { closeSheet(); P.move = { from:key, ids, label, whole }; CALMARK.from = key; CALMARK.min = ymd(new Date()); patronRenderCal(); };
+  s.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => b.dataset.opt === 'day' ? startMove(`the whole day (${plural(list.length)})`, list.map(e=>e.id), true) : patronDaySheet(key, b.dataset.opt));
+  s.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { const g = groups.find(x=>x.k===b.dataset.grp); startMove(`${g.name} (${plural(g.items.length)})`, g.items.map(e=>e.id), false); });
+  const go = s.querySelector('#pickGo');
+  if (go){
+    const boxes = [...s.querySelectorAll('.pickrow input')];
+    boxes.forEach(x => x.onchange = () => { const n = boxes.filter(y=>y.checked).length; go.disabled = !n; go.textContent = n ? `Next: pick the day for ${plural(n)}` : 'Pick at least one'; });
+    go.onclick = () => { const ids = boxes.filter(y=>y.checked).map(y=>y.value); const one = list.find(e=>e.id===ids[0]); startMove(ids.length===1 ? one.what : plural(ids.length), ids, ids.length===list.length); };
+  }
+  s.querySelectorAll('[data-putback]').forEach(b => b.onclick = () => { const e = list.find(x=>x.id===b.dataset.putback);
+    patronDoMove([{ ids:[e.id], to:e.moved_from }], [{ ids:[e.id], to:key }], `${e.what} is back on ${medDate(parseYmd(e.moved_from))}`); });
 }
 
-async function patronMoveTo(key){
+/* Picked the new day: confirm, and offer a swap when both days have plans */
+function patronConfirmMove(key){
   const m = P.move; if (!m) return;
-  if (key === m.from){ P.move = null; CALMARK.from = null; return patronRenderCal(); }
-  P.move = null; CALMARK.from = null;
-  let error = null;
-  for (const id of (m.ids || [null])){
-    ({ error } = await sb.rpc('move_patron_plan', { p_token: P.token, p_from: m.from, p_to: key, p_exercise: id }));
-    if (error) break;
-  }
-  if (error) { toast(error.message.includes('closer') ? 'Pick a day closer to today' : 'Couldn\u2019t move it'); return patronLoadCal(); }
-  toast(`Moved to ${shortDate(parseYmd(key))}`);
+  if (key === m.from){ patronCancelMove(); return patronRenderCal(); }
+  if (key < ymd(new Date())) return toast('Pick today or a day after');
+  const there = (P.cal?.exercises || []).filter(e => e.date === key && !m.ids.includes(e.id));
+  const to = medDate(parseYmd(key)), from = medDate(parseYmd(m.from));
+  const s = openSheet(`<div class="sheethead"><h2>Move ${esc(m.label)}?</h2><button class="iconbtn light" data-close aria-label="Close">${icon.close}</button></div>
+    <div class="fromto"><div><small>FROM</small>${esc(from)}</div><span aria-hidden="true">→</span><div class="to"><small>TO</small>${esc(to)}</div></div>
+    ${there.length ? `<p class="hint" style="margin:0 0 12px">${esc(to)} already has ${esc(there.map(e=>e.what).join(', '))}. ${m.whole ? 'Moving puts both on the same day, or you can swap the two days.' : 'Both will be on the same day.'}</p>` : ''}
+    <button class="btn" id="cfGo">${there.length && m.whole ? 'Move, same day' : 'Move it'}</button>
+    ${there.length && m.whole ? `<button class="btn ghost" id="cfSwap" style="margin-top:10px">Swap the two days</button>` : ''}
+    <button class="btn ghost" id="cfOther" style="margin-top:10px">Pick a different day</button>`);
+  s.querySelector('[data-close]').onclick = () => { closeSheet(); patronCancelMove(); patronRenderCal(); };
+  s.querySelector('#cfOther').onclick = closeSheet;
+  s.querySelector('#cfGo').onclick = () => patronDoMove([{ ids:m.ids, to:key }], [{ ids:m.ids, to:m.from }], `Moved to ${to}`);
+  const sw = s.querySelector('#cfSwap');
+  if (sw) sw.onclick = () => { const b = there.map(e=>e.id);
+    patronDoMove([{ ids:m.ids, to:key }, { ids:b, to:m.from }], [{ ids:m.ids, to:m.from }, { ids:b, to:key }], `Swapped ${from} and ${to}`); };
+}
+
+async function patronRunMoves(ops){
+  for (const o of ops){ if (!o.ids.length) continue;
+    const { error } = await sb.rpc('move_patron_exercises', { p_token: P.token, p_ids: o.ids, p_to: o.to });
+    if (error) return error; }
+  return null;
+}
+async function patronDoMove(ops, undo, msg){
+  closeSheet(); patronCancelMove();
+  const err = await patronRunMoves(ops);
+  if (err){ toast(err.message.includes('closer') ? 'Pick a day closer to today' : 'Couldn’t move it. Try again.'); return patronLoadCal(); }
+  toast(msg, { label:'Undo', onClick: async () => { const e2 = await patronRunMoves(undo); toast(e2 ? 'Couldn’t undo it' : 'Undone'); patronLoadCal(); } });
   patronLoadCal();
 }
 
@@ -437,6 +509,7 @@ function patronRender(){
   <main class="wrap">
     <h2 class="dayhead">${DAYS_LONG[P.day]}, ${shortDate(dayDate)}</h2>
     <div class="legend"><span><span class="dot"></span>Training plan</span><span><span class="dot o"></span>My activity</span></div>
+    ${dayEx.length ? `<button class="btn small ghost" id="mvThis" style="margin:-4px 0 14px">Move to another day</button>` : ''}
     ${d.notes ? `<div class="note"><div class="flab">This week</div>${esc(d.notes)}</div>` : ''}
     <div class="list">
       ${dayEx.map((e,i)=>`<div class="exitem"><button class="item" data-ex="${d.exercises.indexOf(e)}"><span class="dot" style="background:${esc(kindColor(kindOf(e), d.type_colors))}"></span><span class="txt"><span class="t">${esc(e.what)}</span><span class="m">${esc([doseText(e) || e.note, e.effort?`effort ${e.effort}/10`:'', e.eq].filter(Boolean).join(', '))}</span></span>${icon.right}</button>${safeUrl(e.video_url) ? `<a class="seehow" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener" aria-label="See how to do ${esc(e.what)}">${icon.play}See how</a>` : ''}</div>`).join('')}
@@ -451,6 +524,8 @@ function patronRender(){
   app.querySelectorAll('.day').forEach(b => b.onclick = () => { P.day = +b.dataset.day; patronRender(); });
   app.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => showExercise(d.exercises[+b.dataset.ex], d.joint_actions));
   document.getElementById('addAct').onclick = addActivitySheet;
+  const mvThis = document.getElementById('mvThis');
+  if (mvThis) mvThis.onclick = async () => { P.view = 'month'; P.calCenter = P.week; await patronLoadCal(); patronDaySheet(ymd(dayDate)); };
   bindSeg(v => { P.view = v; P.calCenter = P.week; patronLoadCal(); });
 }
 
@@ -555,6 +630,8 @@ async function loadWeek(){
     const e = await sb.from('plan_exercises').select('*').eq('week_id', T.weekRow.id).order('day_of_week').order('position');
     T.exercises = e.data || [];
   }
+  const mv = await sb.from('plan_exercises').select('id,what,day_of_week,moved_from,plan_weeks!inner(week_start,patron_id)').eq('moved_by_patron', true).eq('plan_weeks.patron_id', T.patronId);
+  T.moves = (mv.data||[]).map(x => ({ ...x, date: ymd(addDays(parseYmd(x.plan_weeks.week_start), x.day_of_week-1)) })).sort((a,b) => a.date < b.date ? -1 : 1);
   const a = await sb.from('activity_logs').select('*').eq('patron_id', T.patronId).gte('performed_on', wk).lte('performed_on', ymd(addDays(T.week,6))).order('performed_on');
   T.acts = a.data || [];
 }
@@ -590,6 +667,11 @@ function renderTrainer(){
       ${p ? `<div class="linkbox">${esc(patronLink(p))}</div>
         <div class="rowflex"><button class="btn small" id="copyL">Copy their link</button><a class="btn small ghost" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(patronLink(p))}" target="_blank" rel="noopener">See their page</a><button class="linkbtn danger" id="newL">Make a new link</button></div>` : ''}
     </section>
+    ${p && T.moves && T.moves.length ? `
+    <section class="panel movedpanel"><h3>${esc(p.full_name.split(' ')[0])} moved ${plural(T.moves.length)}</h3>
+      <div class="list" style="margin-top:8px">${T.moves.map(x=>`<div class="exrow"><span class="txt"><span style="font-weight:600;display:block">${esc(x.what)}</span><span class="hint">${x.moved_from?`${esc(medDate(parseYmd(x.moved_from)))} \u2192 `:''}${esc(medDate(parseYmd(x.date)))}</span></span><button class="linkbtn" data-openday="${x.date}">Open</button></div>`).join('')}</div>
+      <button class="btn small" id="ackAll" style="margin-top:10px">Got it, clear these</button>
+    </section>` : ''}
     ${p && T.view==='month' ? `
     <section class="panel">
       ${segHtml('month')}
@@ -691,6 +773,9 @@ function renderTrainer(){
   document.getElementById('addEx').onclick = () => exerciseSheet(null);
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => exerciseSheet(T.exercises.find(e=>e.id===b.dataset.edit)));
   app.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyExerciseSheet(T.exercises.find(e=>e.id===b.dataset.copy)));
+  const ackAll = document.getElementById('ackAll');
+  if (ackAll) ackAll.onclick = async () => { await sb.from('plan_exercises').update({ moved_by_patron:false }).in('id', T.moves.map(x=>x.id)); await loadWeek(); renderTrainer(); toast('Cleared'); };
+  app.querySelectorAll('[data-openday]').forEach(b => b.onclick = async () => { const d = parseYmd(b.dataset.openday); T.week = mondayOf(d); T.day = dayIndex(d); T.view = 'week'; await loadWeek(); renderTrainer(); document.getElementById('dayPlan')?.scrollIntoView({ block:'start' }); });
   app.querySelectorAll('[data-ack]').forEach(b => b.onclick = async () => {
     await sb.from('plan_exercises').update({ moved_by_patron:false }).eq('id', b.dataset.ack); await loadWeek(); renderTrainer();
   });

@@ -6,7 +6,7 @@
 <title>Push-Up Ladder</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#111111;--card:#1a1a1a;--line:#2d2d2d;--gold:#d4a72c;--text:#f3efe4;--muted:#a19d90;--work:#4AA3F0;--skin:#24231f;--ink:#ece6d6}
+:root{color-scheme:dark;--bg:#111111;--card:#1a1a1a;--line:#2d2d2d;--gold:#d4a72c;--text:#f3efe4;--muted:#a19d90;--work:#FF8A3D;--skin:#24231f;--ink:#ece6d6}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Barlow,system-ui,sans-serif}
 .wrap{max-width:1020px;margin:0 auto;padding:24px max(16px,4vw) 48px}
@@ -91,7 +91,7 @@ function figure(r){
   // gravity arrow from the middle of the body, and the arms' share
   const mx=(Fx+Sx)/2, my=(Fy+Sy)/2;
   o+=`<path d="M${mx} ${my+12} V${my+44} M${mx-6} ${my+37} L${mx} ${my+44} L${mx+6} ${my+37}" stroke="#d4a72c" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-  o+=`<circle cx="${handX}" cy="${Hy-3}" r="9" fill="none" stroke="#4AA3F0" stroke-width="3"/>`;
+  o+=`<circle cx="${handX}" cy="${Hy-3}" r="9" fill="none" stroke="#FF8A3D" stroke-width="3"/>`;
   const ang=Math.round(Math.abs(t)*180/Math.PI);
   o+=`<text x="8" y="22" font-size="13" font-family="Barlow,system-ui,sans-serif" fill="#a19d90">Body angle ${ang}°${t<0?" (head down)":""}</text>`;
   return `<svg viewBox="0 0 300 ${FLOOR+8}" role="img" aria-label="${r.name}: ${r.setup}">${o}</svg>`;
