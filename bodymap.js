@@ -104,7 +104,7 @@
       var role = roles[k];
       [regions[k], mirror(regions[k])].forEach(function (pts) {
         o += '<path d="' + smooth(pts, true) + '" fill="#2c2c2c" stroke="#474747" stroke-width=".6"/>';
-        if (role) o += '<path d="' + smooth(pts, true) + '" ' + STYLE[role].replace('HATCH', hid) + '/>';
+        if (role) o += '<path' + (role === 'w' ? ' class="bcfw"' : '') + ' d="' + smooth(pts, true) + '" ' + STYLE[role].replace('HATCH', hid) + '/>';
       });
     });
     if (regions === FRONT) {
@@ -116,8 +116,19 @@
     }
     return o + '</g>';
   }
+  // the working muscle breathes gently so it stands out; still when the phone asks for less motion
+  var styled = false;
+  function addStyle() {
+    if (styled || typeof document === 'undefined') return; styled = true;
+    var st = document.createElement('style');
+    st.textContent = '@keyframes bcfpulse{0%,100%{fill-opacity:1;stroke-opacity:1}50%{fill-opacity:.55;stroke-opacity:.4}}' +
+      '.bcfmap .bcfw{animation:bcfpulse 2.4s ease-in-out infinite}' +
+      '@media (prefers-reduced-motion: reduce){.bcfmap .bcfw{animation:none}}@media print{.bcfmap .bcfw{animation:none}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
   function svg(set, opts) {
     opts = opts || {};
+    addStyle();
     var roles = roleOf(set || {});
     var label = opts.label || 'Muscles targeted, front and back';
     hid = 'bcfh' + (++uid);

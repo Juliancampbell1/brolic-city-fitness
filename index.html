@@ -201,6 +201,18 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .signin h1{font-size:32px;margin-top:24px;text-align:center}
 .signin .card{margin-top:auto;width:100%;max-width:420px;background:#fff;color:var(--ink);border-radius:24px;padding:24px}
 .signin .card h2{font-size:22px;margin-bottom:12px}
+.yay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:40;pointer-events:auto;background:rgba(0,0,0,.28);animation:yayin .18s ease-out}
+.yay.out{opacity:0;transition:opacity .2s}
+.yaybox{background:#111;color:#fff;border:2px solid var(--orange);border-radius:20px;padding:22px 26px 18px;text-align:center;max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:yaypop .32s cubic-bezier(.2,1.4,.4,1)}
+.yaybox svg{width:64px;height:64px;display:block;margin:0 auto 8px}
+.yayring{fill:none;stroke:var(--orange);stroke-width:3;stroke-dasharray:145;stroke-dashoffset:145;animation:yaydraw .45s ease-out forwards}
+.yaytick{fill:none;stroke:var(--orange);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:yaydraw .3s .35s ease-out forwards}
+.yaybox b{display:block;font-size:19px}
+.yaybox span{display:block;margin-top:4px;color:#ddd;font-size:15px}
+@keyframes yaydraw{to{stroke-dashoffset:0}}
+@keyframes yaypop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes yayin{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.yay,.yaybox{animation:none}.yayring,.yaytick{animation:none;stroke-dashoffset:0}}
 @media (prefers-reduced-motion: no-preference){
   .sheet{animation:up .22s ease-out}
   @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
@@ -255,6 +267,18 @@ function toast(msg, action){
   const span = document.createElement('span'); span.textContent = msg; t.appendChild(span);
   if (action){ const b = document.createElement('button'); b.type='button'; b.textContent = action.label; b.onclick = () => { t.remove(); action.onClick(); }; t.appendChild(b); }
   document.body.appendChild(t); setTimeout(()=>t.remove(), action ? 7000 : 2200);
+}
+/* A short "done" moment: a check that draws itself, a word of encouragement, a tiny buzz on phones that allow it.
+   Screen readers hear the same words. With "reduce motion" on, the check simply appears. */
+function celebrate(msg, sub){
+  document.querySelectorAll('.toast,.yay').forEach(x => x.remove());
+  const y = document.createElement('div'); y.className = 'yay'; y.setAttribute('role','status'); y.setAttribute('aria-live','polite');
+  y.innerHTML = `<div class="yaybox"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="yayring" cx="26" cy="26" r="23"/><path class="yaytick" d="M15 27 L23 35 L38 18"/></svg>
+    <b></b><span></span></div>`;
+  y.querySelector('b').textContent = msg; y.querySelector('span').textContent = sub || '';
+  const close = () => { y.classList.add('out'); setTimeout(() => y.remove(), 220); };
+  y.onclick = close; document.body.appendChild(y); setTimeout(close, 2600);
+  try { if (navigator.vibrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(18); } catch(e){}
 }
 function openSheet(html){
   closeSheet();
@@ -635,7 +659,9 @@ function addActivitySheet(){
     if (error){ err.textContent = 'That didn\u2019t save. Check your connection and try again.'; btn.disabled = false; btn.textContent = 'Save activity'; return; }
     const saved = parseYmd(s.querySelector('#fDate').value || today);
     P.week = mondayOf(saved); P.day = dayIndex(saved);
-    closeSheet(); toast('Activity saved'); patronLoad();
+    closeSheet(); await patronLoad();
+    const n = ((P.data && P.data.activities) || []).length;
+    celebrate('Activity saved', n > 1 ? `That\u2019s ${n} this week. Keep it going!` : 'First one this week. Nice start!');
   };
 }
 
