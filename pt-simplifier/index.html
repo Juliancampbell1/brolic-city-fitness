@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PT Simplifier motion</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A personal training simplifier with motion in the Brolic City Fitness (BCF) app style: black header with a big live formula (Anatomy + Physiology + Circumstances = your exercise) whose colours match the steps below, over a light page. Three steps (muscle, equipment, equipment setup) open and close like an accordion with a progress bar, then the chosen exercise appears in a before-and-after slider that wipes between the stretched start and the contracted finish, with a play-a-rep button and rep counter. Larger-text toggle for accessibility. Also called an exercise builder, workout picker or training flow mock-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F2F2F2;--ink:#000;--sub:#555;--card:#fff;--line:#DADADA;--gold:#C69C6C;--cream:#D9C2A5;--tint:#F3E7D8;--band:#000;--band2:#262626;--ana:#3f7d4c;--phy:#a3302b;--cir:#2f5bd3;--ana-l:#6fbf7e;--phy-l:#e0605a;--cir-l:#5b8cff;--ease:cubic-bezier(.2,.8,.2,1);--fs:16px}
+html.big{--fs:19px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:#fff;padding:8px 12px;border-radius:10px}
+
+/* header band, like the BCF app */
+.band{background:var(--band);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.in{max-width:600px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.band .in{padding-block:22px 20px;display:grid;gap:14px}
+.top{display:flex;align-items:center;gap:14px}
+.logo{width:56px;height:56px;flex:none;border-radius:16px;background:var(--gold);color:#000;display:grid;place-items:center;font:700 19px "Space Grotesk";letter-spacing:.02em;box-shadow:inset 0 0 0 2px #00000014}
+.ttl{display:grid;gap:2px;flex:1}
+.ttl b{font:700 clamp(24px,6vw,30px)/1.1 "Space Grotesk"}
+.ttl span{font-size:14px;color:var(--cream)}
+.aa{flex:none;min-width:48px;height:44px;border-radius:22px;border:0;background:var(--band2);color:#fff;font:700 15px Inter;padding:0 12px}
+.aa[aria-pressed=true]{background:var(--gold);color:#000}
+.pt.a{background:var(--ana)}.pt.p{background:var(--phy)}.pt.c{background:var(--cir)}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.prog i{height:6px;border-radius:3px;background:var(--band2);overflow:hidden;position:relative}
+.prog i::after{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.prog i.done::after{transform:scaleX(1)}
+.prog i:nth-child(1)::after{background:var(--ana-l)}.prog i:nth-child(n+2)::after{background:var(--cir-l)}
+.progl{font-size:13px;color:var(--cream);margin-top:-6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* header: the big formula, filled in live; each colour matches its part of the page */
+.top .ttl b{font-size:18px}
+.hero{display:grid;gap:2px}
+.hl{display:grid;gap:4px;justify-items:start}
+.hl .w{font:700 clamp(30px,8.6vw,42px)/1 "Space Grotesk";letter-spacing:-.01em}
+.hl.a .w{color:var(--ana-l)}.hl.p .w{color:var(--phy-l)}.hl.c .w{color:var(--cir-l)}.hl.r .w{color:var(--gold)}
+.hl.r{margin-top:8px}.hl.r .w{font-size:clamp(24px,6.6vw,32px)}
+.hl .fresh{animation:swap .4s var(--ease)}
+
+main.in{padding-block:18px 48px;padding-bottom:max(48px,env(safe-area-inset-bottom,0px))}
+.lede{color:var(--sub);margin:0 0 14px;font-size:.94em}
+
+/* accordion */
+.steps{display:grid;gap:10px}
+.st{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px #0000000d;outline:2px solid transparent;transition:outline-color .3s,box-shadow .3s}
+.st[data-s=m]{--k:var(--ana)}.st[data-s=eq],.st[data-s=su]{--k:var(--cir)}
+.st.open{outline-color:var(--k);box-shadow:0 8px 24px #00000014}
+.sh{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:12px 16px;min-height:60px;text-align:left}
+.sh i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 15px "Space Grotesk";flex:none;transition:background .3s,color .3s}
+.st.done .sh i{background:var(--k);color:#fff}
+.nm{display:grid;line-height:1.15}
+.nm small{font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--k)}
+.st.locked .sh{cursor:not-allowed}
+.st.locked .sh i{background:#E6E6E6;color:#8a8a8a}
+.st.locked .sh b{color:#8a8a8a}
+.sh b{font:700 1.12em "Space Grotesk"}
+.sh .val{margin-left:auto;font-weight:600;font-size:.94em;color:var(--sub);text-align:right}
+.sh svg{flex:none;transition:transform .35s var(--ease)}
+.st.open .sh svg{transform:rotate(180deg)}
+.sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.st.open .sb{grid-template-rows:1fr}
+.sb>div{overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 16px 16px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600;font-size:.94em;display:inline-flex;align-items:center;gap:8px;transition:transform .15s var(--ease),background .2s,border-color .2s}
+.chip .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.chip.on{background:var(--k);border-color:var(--k);color:#fff}
+.chip.on .dot{box-shadow:0 0 0 2px #fff}
+.chip:active:not(:disabled){transform:scale(.96)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+@media(hover:hover){.chip:hover:not(.on):not(:disabled){border-color:var(--ink)}}
+.st.open .chip{animation:pop .35s var(--ease) both}
+.st.open .chip:nth-child(2){animation-delay:.03s}.st.open .chip:nth-child(3){animation-delay:.06s}.st.open .chip:nth-child(4){animation-delay:.09s}.st.open .chip:nth-child(5){animation-delay:.12s}.st.open .chip:nth-child(6){animation-delay:.15s}.st.open .chip:nth-child(7){animation-delay:.18s}.st.open .chip:nth-child(8){animation-delay:.21s}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+
+/* result */
+.res{margin-top:16px;background:var(--card);border-radius:20px;padding:16px;box-shadow:0 8px 24px #00000012;opacity:.45;transition:opacity .4s}
+.res.ready{opacity:1}
+.ptags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pt{font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#fff}
+.seg{display:inline-flex;background:#EDEDED;border-radius:999px;padding:4px;margin:0 0 12px;position:relative}
+.seg button{position:relative;z-index:1;border:0;background:none;color:var(--sub);font-weight:600;font-size:.88em;padding:0 16px;min-height:40px;border-radius:999px;transition:color .25s}
+.seg button[aria-pressed=true]{color:#fff}
+.seg .thumb{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--ink);transition:left .35s var(--ease),width .35s var(--ease),background .3s}
+.seg.act .thumb{background:var(--phy)}
+.seg .thumb{transition:left .35s var(--ease),width .35s var(--ease)}
+.lbl{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+.exn{font:700 clamp(24px,6vw,30px)/1.1 "Space Grotesk";margin:2px 0 0}
+.exn.swap{animation:swap .4s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateY(8px);filter:blur(3px)}}
+.setup{background:#E9EFFD;border-left:5px solid var(--cir);border-radius:14px;padding:10px 14px;margin:12px 0}
+.setup .lbl{color:var(--cir);display:block;margin-bottom:2px}
+
+/* before/after stage stays dark, like the app's black band */
+.ba{--mc:#7ccf5a;--ac:#7ccf5a;position:relative;border-radius:18px;overflow:hidden;background:#0b0b0a;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;margin-top:4px}
+.ba .ly{position:absolute;inset:0;display:grid;place-items:center;padding:38px 6px 10px}
+.ba .ly svg{width:100%;height:100%;display:block}
+.ba .sta{background:radial-gradient(90% 80% at 50% 48%,color-mix(in srgb,var(--mc) 5%,#151514) 0%,#111110 72%)}
+/* the target muscle stays marked on both sides: dashed and moving while stretched, solid with a white edge when contracted */
+.ba .sta path.tgt{stroke:var(--mc);stroke-opacity:1;stroke-width:2.6;stroke-dasharray:5 4;animation:ants 1s linear infinite}
+.ba .fin path.tgt{stroke:#fff;stroke-opacity:1;stroke-width:2.4}
+@keyframes ants{to{stroke-dashoffset:-9}}
+.ba path.rx{opacity:.8}
+.ba path.wk{stroke:#ffffffa6;stroke-width:1.3}
+.ba.glow path.wk{filter:drop-shadow(0 0 3px var(--wc)) drop-shadow(0 0 9px var(--wc));animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{filter:drop-shadow(0 0 2px var(--wc)) drop-shadow(0 0 4px var(--wc))}}
+.ba .fin{clip-path:inset(0 0 0 var(--p));background:radial-gradient(90% 80% at 50% 48%,color-mix(in srgb,var(--mc) 12%,#151514) 0%,#111110 72%)}
+.ba.flash .fin{animation:flash .5s var(--ease)}
+@keyframes flash{from{opacity:.2}}
+.hd{position:absolute;top:0;bottom:0;left:var(--p);width:0;z-index:3}
+.hd::before{content:'';position:absolute;inset-block:0;left:-1px;width:2px;background:linear-gradient(#c69c6c00,var(--gold) 16%,var(--gold) 84%,#c69c6c00);box-shadow:0 0 10px #c69c6c66}
+.hd span{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--gold);display:grid;place-items:center;box-shadow:0 4px 14px #000b;transition:transform .2s var(--ease)}
+.ba.drag .hd span{transform:scale(1.12)}
+.hd:focus-visible{outline:none}.hd:focus-visible span{outline:3px solid #fff;outline-offset:3px}
+.tg{position:absolute;top:10px;z-index:2;font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;pointer-events:none;transition:opacity .25s}
+.tg.s{left:10px;color:#fff;background:#000000a6;border:1.5px dashed var(--mc)}
+.tg.f{right:10px;color:#000;background:var(--mc);box-shadow:0 0 14px color-mix(in srgb,var(--mc) 45%,transparent)}
+.repc{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;font:600 13px Inter;color:#fff;background:#000000c0;padding:5px 12px 5px 9px;border-radius:999px;pointer-events:none;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.repc i{width:11px;height:11px;border-radius:50%;border:2px solid var(--mc);flex:none;transition:background .2s}
+.repc i.full{background:var(--mc)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.go{flex:1 1 180px;min-height:56px;border:0;border-radius:28px;background:var(--gold);color:#000;font:700 1.06em Inter;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s var(--ease),background .2s}
+.go:active{transform:scale(.97)}
+.go[aria-pressed=true]{background:var(--ink);color:#fff}
+.pos{display:inline-flex;background:#EDEDED;border-radius:999px;padding:4px}
+.pos button{border:0;background:none;color:var(--ink);font-weight:600;font-size:.88em;padding:0 14px;min-height:44px;border-radius:999px;transition:background .2s}
+@media(hover:hover){.pos button:hover{background:#fff}}
+.pos button:active{background:#fff}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.84em;color:var(--sub)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:12px;height:12px;border-radius:50%;flex:none}
+.key .kt{color:var(--ink);flex-basis:100%}
+.key .kt b{font-weight:700}
+.key i.dash{background:transparent;border:2px dashed currentColor}
+.key i.rl{border:1.5px solid #8a8a8a;opacity:.7}
+.gl{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:.88em;transition:background .2s,color .2s}
+.gl[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.note{font-size:.88em;color:var(--sub);margin:12px 0 0}
+.wait{color:#bdb8ad;padding:40px 0;text-align:center}
+.why{margin-top:22px;display:grid;gap:10px}
+.why div{background:var(--card);border-radius:16px;padding:14px 16px;font-size:.88em;color:var(--sub);box-shadow:0 1px 2px #0000000d}
+.why b{display:block;color:var(--ink);font:700 1.06em "Space Grotesk";margin-bottom:2px}
+
+/* entrance */
+.rise{animation:rise .6s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#res">Skip to the exercise</a>
+<header class="band">
+  <div class="in">
+    <div class="top rise">
+      <div class="logo" aria-hidden="true">BCF</div>
+      <div class="ttl"><b>PT Simplifier</b><span>Brolic City Fitness</span></div>
+      <button class="aa" id="aa" aria-pressed="false" aria-label="Larger text">Aa</button>
+    </div>
+    <div class="hero rise" style="animation-delay:.06s" aria-label="Anatomy plus Physiology plus Circumstances equals your exercise">
+      <div class="hl a"><span class="w">Anatomy +</span></div>
+      <div class="hl p"><span class="w">Physiology +</span></div>
+      <div class="hl c"><span class="w">Circumstances</span></div>
+      <div class="hl r"><span class="w" id="hv4">= your exercise</span></div>
+    </div>
+    <div class="prog rise" style="animation-delay:.12s" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="progl" id="progl" aria-live="polite">Step 1 of 3</div>
+  </div>
+</header>
+
+<main class="in">
+  <p class="lede rise" style="animation-delay:.16s">Pick a muscle, then the EQ and its setup. Drag the line on the picture to go from the stretched start to the contracted finish.</p>
+
+  <div class="steps rise" id="steps" style="animation-delay:.2s">
+    <div class="st open" data-s="m"><button class="sh" aria-expanded="true" aria-controls="b1"><i>1</i><span class="nm"><small>Anatomy</small><b>Muscle</b></span><span class="val"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="sb" id="b1"><div><div class="chips" id="cm"></div></div></div></div>
+    <div class="st locked" data-s="eq"><button class="sh" aria-expanded="false" aria-controls="b2"><i>2</i><span class="nm"><small>Circumstances</small><b>EQ</b></span><span class="val"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="sb" id="b2"><div><div class="chips" id="ce"></div></div></div></div>
+    <div class="st locked" data-s="su"><button class="sh" aria-expanded="false" aria-controls="b3"><i>3</i><span class="nm"><small>Circumstances</small><b>EQ setup</b></span><span class="val"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="sb" id="b3"><div><div class="chips" id="cs"></div></div></div></div>
+  </div>
+
+  <section class="res rise" id="res" style="animation-delay:.26s" aria-label="Your exercise">
+    <div class="ptags" id="tags"></div>
+    <div class="seg" role="group" aria-label="What to show"><span class="thumb" aria-hidden="true"></span><button data-v="act" aria-pressed="false">The action</button><button data-v="ex" aria-pressed="true">The exercise</button></div>
+    <div class="exn" id="exn" aria-live="polite">Pick a muscle to start</div>
+    <div class="setup" id="setup" hidden><span class="lbl">Circumstances · EQ + EQ setup</span><span id="sut"></span></div>
+    <div class="ba" id="ba" style="--p:50%;aspect-ratio:308/276">
+      <div class="ly sta" id="la"><div class="wait">Loading drawings…</div></div>
+      <div class="ly fin" id="lb"></div>
+      <span class="tg s" id="tgs">Stretched</span><span class="tg f" id="tgf">Contracted</span>
+      <span class="repc" id="repc"><i id="sti"></i><span id="stt"></span></span>
+      <div class="hd" id="hd" role="slider" tabindex="0" aria-label="Move from stretched start to contracted finish" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Halfway"><span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" stroke="#000" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    </div>
+    <div class="key" id="key"></div>
+    <div class="row">
+      <button class="go" id="rep" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path id="repi" d="M7 5l12 7-12 7z" fill="currentColor"/></svg><span id="rept">Play a rep</span></button>
+      <div class="pos" role="group" aria-label="Jump to"><button data-p="100">Start</button><button data-p="50">Split</button><button data-p="0">Finish</button></div>
+      <button class="gl" id="gl" aria-pressed="false">Glow</button>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+
+  <div class="why rise" style="animation-delay:.32s">
+    <div><b>Why the accordion</b>Each step only opens when it's needed, and your choices stay on the closed steps, so a client sees the whole build in one glance. The bar up top shows how far along you are.</div>
+    <div><b>Why before/after</b>Start and finish live in the same spot. Dragging the line shows exactly what changes, and Play a rep slows the way back down, like a real rep. The target muscle keeps its own colour and stays marked on both sides: a moving dashed outline while it's stretched, solid when it's contracted. The readout on the picture says whether the target is stretched or contracted as you drag. Its partner shows in its own colour on the stretched side.</div>
+  </div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TN='Muscle',DATA=null,m=null,eq=null,su=null,view='ex';
+const MC={biceps:'#4f8fe8',triceps:'#e2609e',chest:'#f2c14e',back:'#2bb3a3',ham:'#9a7ce6',quad:'#ef6f6c',calf:'#3fc0e0',tib:'#e98ad6'};
+const KEY=Object.fromEntries(Object.entries(MC).map(([k,v])=>[v,k]));
+/* solid muscle fill = working, faded fill = relaxed; the green 'Working' label takes the working muscle's colour */
+function paint(ly,fb){let wc=null;ly.querySelectorAll('path[fill]').forEach(p=>{const f=(p.getAttribute('fill')||'').toLowerCase();if(!KEY[f])return;if(f===fb)p.classList.add('tgt');if(p.hasAttribute('fill-opacity'))p.classList.add('rx');else{p.classList.add('wk');p.style.setProperty('--wc',f);wc=wc||f}});
+  const c=wc||fb;if(c)ly.querySelectorAll('[fill="#7ccf5a"],[stroke="#7ccf5a"]').forEach(e=>{if(e.getAttribute('fill')==='#7ccf5a')e.setAttribute('fill',c);if(e.getAttribute('stroke')==='#7ccf5a')e.setAttribute('stroke',c)});return wc}
+const EQ=[['db','Dumbbells'],['ft','Functional trainer']];
+const SU=[['top','Top pulley'],['mid','Middle pulley'],['low','Bottom pulley']];
+const ST={m:$('[data-s=m]'),eq:$('[data-s=eq]'),su:$('[data-s=su]')};
+
+/* larger text */
+const aa=$('#aa');
+function setBig(on){document.documentElement.classList.toggle('big',on);aa.setAttribute('aria-pressed',on);try{localStorage.setItem('pts-big',on?'1':'0')}catch(e){}requestAnimationFrame(thumb)}
+try{if(localStorage.getItem('pts-big')==='1')setBig(true)}catch(e){}
+aa.addEventListener('click',()=>setBig(aa.getAttribute('aria-pressed')!=='true'));
+
+function openStep(k){Object.entries(ST).forEach(([n,el])=>{const o=n===k;el.classList.toggle('open',o);el.querySelector('.sh').setAttribute('aria-expanded',o)})}
+function progress(){
+  const n=(m?1:0)+(eq?1:0)+(su?1:0);
+  $$('.prog i').forEach((b,i)=>b.classList.toggle('done',i<n));
+  $('#progl').textContent=n>=3?'Built: all 3 steps done':`Step ${n+1} of 3`;
+  ST.m.classList.toggle('done',!!m);ST.eq.classList.toggle('done',!!eq);ST.su.classList.toggle('done',!!su);
+  ST.m.querySelector('.sh i').textContent=m?'✓':'1';ST.eq.querySelector('.sh i').textContent=eq?'✓':'2';ST.su.querySelector('.sh i').textContent=su?'✓':'3';
+}
+function label(){
+  ST.m.querySelector('.sh .val').textContent=m?DATA.D[m].label:'';
+  ST.eq.querySelector('.sh .val').textContent=eq?EQ.find(e=>e[0]===eq)[1]:'';
+  ST.su.querySelector('.sh .val').textContent=su?(su==='db'?'Standing':SU.find(e=>e[0]===su)[1]):'';
+  ST.eq.classList.toggle('locked',!m);ST.su.classList.toggle('locked',!eq);
+  progress();
+}
+function chips(){
+  const D=DATA.D;
+  $('#cm').innerHTML=Object.keys(D).map(k=>`<button class="chip${k===m?' on':''}" data-v="${k}" aria-pressed="${k===m}"><span class="dot" style="background:${MC[k]||'#7ccf5a'}"></span>${esc(D[k].label)}</button>`).join('');
+  $('#ce').innerHTML=EQ.map(([k,n])=>{const ok=m&&(k==='db'?!!D[m].ex.db:SU.some(([s])=>D[m].ex[s]));return`<button class="chip${k===eq?' on':''}" data-v="${k}" aria-pressed="${k===eq}"${ok?'':' disabled'}>${n}</button>`}).join('');
+  $('#cs').innerHTML=eq==='db'?`<button class="chip on" data-v="db" aria-pressed="true">Standing / as shown</button>`:SU.map(([k,n])=>{const ok=m&&!!D[m].ex[k];return`<button class="chip${k===su?' on':''}" data-v="${k}" aria-pressed="${k===su}"${ok?'':' disabled'}>${n}</button>`}).join('');
+}
+$('#cm').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;m=b.dataset.v;
+  if(eq==='ft'&&!SU.some(([s])=>DATA.D[m].ex[s]))eq=null;
+  if(eq==='db'){su='db'}else if(su&&!DATA.D[m].ex[su])su=null;
+  chips();label();show();openStep(eq?(su?null:'su'):'eq')});
+$('#ce').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;eq=b.dataset.v;
+  if(eq==='db'){su='db';chips();label();show();openStep(null)}else{if(su==='db'||(su&&!DATA.D[m].ex[su]))su=null;chips();label();show();openStep('su')}});
+$('#cs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;su=b.dataset.v;chips();label();show();openStep(null)});
+Object.entries(ST).forEach(([k,el])=>el.querySelector('.sh').addEventListener('click',()=>{if(el.classList.contains('locked'))return;openStep(el.classList.contains('open')?null:k)}));
+
+/* segmented control with sliding thumb */
+function thumb(){const on=$('.seg button[aria-pressed=true]'),t=$('.seg .thumb');if(!on)return;t.style.left=on.offsetLeft+'px';t.style.width=on.offsetWidth+'px'}
+$$('.seg button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;$('.seg').classList.toggle('act',view==='act');$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));thumb();show()}));
+addEventListener('resize',thumb);document.fonts&&document.fonts.ready.then(thumb);thumb();
+
+/* header formula fills in as choices are made */
+const prevH={};
+function hdr(){
+  if(!DATA)return;const D=DATA.D;
+  const ex=m&&su?D[m].ex[su].name:'';const h4=$('#hv4');h4.textContent='= '+(ex||'your exercise');
+  if(ex&&ex!==prevH.ex){h4.classList.remove('fresh');void h4.offsetWidth;h4.classList.add('fresh')}prevH.ex=ex;
+}
+let lastName='';
+function setName(t){const el=$('#exn');el.textContent=t;if(t!==lastName&&lastName){el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}lastName=t}
+function show(){
+  if(!DATA)return;const D=DATA.D;hdr();
+  $('#tags').innerHTML=m?`<span class="pt a">${esc(D[m].label)}</span><span class="pt p">${esc(DATA.phy[m])}</span>`:'';
+  let pair=null;
+  if(view==='act'&&m){pair=DATA.act[m];setName(`${D[m].label}: ${DATA.phy[m].toLowerCase()}`);$('#setup').hidden=true;$('#note').textContent='The muscle on its own: stretched, then contracted.'}
+  else if(m&&su){const ex=D[m].ex[su];pair=DATA.rv[m+'-'+su];setName(ex.name);$('#sut').textContent=ex.setup;$('#setup').hidden=false;$('#note').textContent=ex.note}
+  else if(m){pair=DATA.act[m];setName(`${D[m].label}: ${DATA.phy[m].toLowerCase()}`);$('#setup').hidden=true;$('#note').textContent='Pick the EQ and its setup to see the exercise.'}
+  $('#res').classList.toggle('ready',!!pair);
+  if(!pair){$('#la').innerHTML='';$('#lb').innerHTML='';return}
+  const mc=MC[m]||'#7ccf5a';$('#ba').style.setProperty('--mc',mc);
+  $('#la').innerHTML=pair[0];$('#lb').innerHTML=pair[1];
+  const work=[paint($('#la'),mc),paint($('#lb'),mc)];
+  ba.style.setProperty('--ac',work[0]||'#8a8a8a');
+  const nm=c=>c&&KEY[c]?DATA.D[KEY[c]].label:'';
+  const tn=D[m].label;TN=tn;
+  $('#key').innerHTML=`<span class="kt"><i style="background:${mc}"></i><b>Target: ${esc(tn)}</b></span><span style="color:${mc}"><i class="dash"></i><span style="color:var(--sub)">Dashed outline: ${esc(tn.toLowerCase())} stretched</span></span><span><i style="background:${mc};outline:2px solid #fff;outline-offset:-2px;box-shadow:0 0 0 1px #0003"></i>Solid: ${esc(tn.toLowerCase())} contracted</span>`+(work[0]&&work[0]!==mc?`<span><i style="background:${work[0]}"></i>${esc(nm(work[0]))}, its partner, works on the stretched side</span>`:'')+`<span><i class="rl"></i>Faded: relaxed</span>`;
+  setP(P);
+  const vb=(/viewBox="([^"]+)"/.exec(pair[0])||[,'0 0 308 236'])[1].split(/\s+/).map(Number);
+  $('#ba').style.aspectRatio=`${vb[2]}/${vb[3]+44}`;
+  ['#la svg','#lb svg'].forEach(s=>{const v=$(s);if(v){v.removeAttribute('style');v.setAttribute('preserveAspectRatio','xMidYMid meet')}});
+  ba.classList.remove('flash');void ba.offsetWidth;ba.classList.add('flash');
+}
+
+/* before/after */
+const ba=$('#ba'),hd=$('#hd'),repc=$('#repc');let P=50,drag=false,playing=false,anim=0;
+const tgs=$('#tgs'),tgf=$('#tgf');
+const gl=$('#gl');function setGlow(on){ba.classList.toggle('glow',on);gl.setAttribute('aria-pressed',on);try{localStorage.setItem('pts-glow',on?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('pts-glow')==='1')setGlow(true)}catch(e){}
+gl.addEventListener('click',()=>setGlow(gl.getAttribute('aria-pressed')!=='true'));
+let lastC=50;
+function setP(v){P=Math.max(0,Math.min(100,v));{const c=100-P,t=TN;let txt=c>50?`${t}: contracted`:`${t}: stretched`;$('#stt').textContent=txt;$('#sti').classList.toggle('full',c>50);lastC=c}ba.style.setProperty('--p',P+'%');const c=Math.round(100-P);hd.setAttribute('aria-valuenow',c);hd.setAttribute('aria-valuetext',c<10?`${TN} stretched`:c>90?`${TN} contracted`:`${TN} ${c}% contracted`);tgs.style.opacity=P<22?0:1;tgf.style.opacity=P>78?0:1}
+const fromEv=e=>{const b=ba.getBoundingClientRect();setP((e.clientX-b.left)/b.width*100)};
+ba.addEventListener('pointerdown',e=>{stopRep();drag=true;ba.classList.add('drag');ba.setPointerCapture(e.pointerId);fromEv(e)});
+ba.addEventListener('pointermove',e=>{if(drag)fromEv(e)});
+['pointerup','pointercancel'].forEach(t=>ba.addEventListener(t,()=>{drag=false;ba.classList.remove('drag')}));
+hd.addEventListener('keydown',e=>{const k={ArrowLeft:-5,ArrowRight:5,Home:-100,End:100}[e.key];if(k){stopRep();setP(P+k);e.preventDefault()}});
+function tween(to,ms){return new Promise(r=>{if(reduce){setP(to);return r()}const from=P,t0=performance.now(),id=++anim;
+  const st=n=>{if(id!==anim)return r();const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;setP(from+(to-from)*e);k<1?requestAnimationFrame(st):r()};requestAnimationFrame(st)})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rep=$('#rep');
+function repUI(on){rep.setAttribute('aria-pressed',on);$('#rept').textContent=on?'Stop':'Play a rep';$('#repi').setAttribute('d',on?'M7 6h4v12H7zM13 6h4v12h-4z':'M7 5l12 7-12 7z')}
+function stopRep(){playing=false;anim++;repUI(false)}
+rep.addEventListener('click',async()=>{if(playing){stopRep();return}playing=true;repUI(true);
+  await tween(100,350);
+  for(let i=0;i<3&&playing;i++){$('#rept').textContent=`Stop · rep ${i+1} of 3`;await tween(0,1300);if(!playing)break;await wait(400);await tween(100,2100);if(!playing)break;await wait(300)}
+  if(playing){$('#rept').textContent='Set done';await wait(900);stopRep()}});
+$$('[data-p]').forEach(b=>b.addEventListener('click',()=>{stopRep();tween(+b.dataset.p,450)}));
+
+fetch('pt-data.json').then(r=>r.json()).then(d=>{DATA=d;m='biceps';chips();label();show();openStep('eq')}).catch(()=>{$('#la').innerHTML='<div class="wait">Drawings could not load.</div>'});
+}
+</script>
+</body>
+</html>
