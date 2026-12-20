@@ -127,30 +127,54 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .top .seg{background:var(--blue-2);margin:14px 0 0}
 .top .seg button{color:var(--blue-soft)}
 .top .seg button[aria-pressed="true"]{background:var(--orange);color:var(--blue)}
-/* calendar */
+/* calendar: sizes follow the calendar's own width (it sits in the page, a trainer panel or a sheet) */
 .calnav{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-.calnav .btn.small{flex:1;padding:0 8px;min-height:42px}
+.calnav .btn.small{flex:1;padding:0 8px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:2px;line-height:1}
+.calnav .btn svg{flex-shrink:0;width:18px;height:18px}
 .callabel{font-weight:700;text-align:center;margin-bottom:8px}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.calhd{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0}
-.calday{min-height:74px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:3px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--ink)}
+.cal{container-type:inline-size;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:1fr;gap:2px}
+.calhd{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0 4px}
+.calday{position:relative;min-height:72px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:3px 2px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden;color:var(--ink)}
 .calday.mid{background:var(--orange-soft);border-color:var(--orange)}
 .calday.past .num{color:var(--muted)}
-.calday.today{border:2.5px solid var(--blue);box-shadow:inset 0 0 0 2px var(--orange)}
-.calday{position:relative}
-.calday .num{display:flex;align-items:center;justify-content:space-between;gap:2px;font-size:12px;font-weight:700;line-height:1.2;min-height:15px}
-.calday .num b{font-weight:700}
-.calday .num em{font-style:normal;font-size:9px;font-weight:700;line-height:14px;color:var(--orange);background:var(--blue);border-radius:4px;padding:0 3px;white-space:nowrap}
-.calday .mvd{position:absolute;right:3px;bottom:3px;font-style:normal;color:var(--orange);background:var(--blue);border-radius:4px;padding:0 3px;font-size:10px;line-height:14px}
+.calday.today{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:0;box-shadow:inset 0 0 0 1.5px var(--orange);z-index:1}
 .calday.today .num{color:var(--blue)}
-.cchip{display:block;font-size:10px;font-weight:700;line-height:1.3;border-radius:4px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmore{font-size:10px;color:var(--muted);font-weight:700}
+.calday.hasmv{padding-bottom:18px}
+.calday .num{display:flex;flex-wrap:wrap;align-items:center;gap:1px 3px;font-size:12px;font-weight:700;line-height:15px;padding:0 1px}
+.calday .num b{font-weight:700}
+.calday .num b:has(+em){flex-basis:100%}   /* narrow: month tag sits under the date so every month cell matches */
+.calday .num em{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:13px;color:var(--orange);background:var(--blue);border-radius:4px;padding:0 3px;white-space:nowrap}
+.calday .mvd{position:absolute;right:3px;bottom:3px;font-style:normal;color:var(--orange);background:var(--blue);border-radius:4px;padding:0 3px;font-size:10px;line-height:13px}
+.cchip{display:block;max-width:100%;font-size:9px;font-weight:700;line-height:14px;text-align:center;border-radius:4px;padding:1px 1px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cchip .cname{display:none}.cchip .cfull{display:none}.cchip .cshort{display:inline}.ccount{display:none}
+.cmore{font-size:9px;color:var(--muted);font-weight:700;line-height:12px;text-align:center}
+.cmore .cmw{display:none}
+@container (min-width:330px){
+  .cal{gap:3px}
+  .calday{padding:3px}
+  .cchip{font-size:10px;letter-spacing:-.01em;padding:1px 2px}
+  .cmore{font-size:10px}
+}
+@container (min-width:400px){
+  .calday{min-height:84px}
+  .calday .num b:has(+em){flex-basis:auto}
+  .cchip .cfull{display:inline}.cchip .cshort{display:none}
+  .cchip.named{white-space:normal;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;line-height:12px;padding:2px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .cchip.named .cname{display:inline}.cchip.named .cother{display:none}
+}
+@container (min-width:460px){
+  .calday{min-height:92px;padding:4px}
+  .cchip{font-size:11px;line-height:16px}
+  .cchip.named{line-height:13px}
+  .ccount{display:inline}
+  .cmore .cmw{display:inline}
+  .calday .num{font-size:13px}
+}
 .kleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin-top:10px}
 .kleg span{display:inline-flex;align-items:center;gap:5px}
 .kleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .colorrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--ground)}
 .colorrow input[type=color]{width:56px;height:40px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
-@media (min-width:520px){ .calday{min-height:90px} .cchip{font-size:11px} }
 .calday.movefrom{outline:3px dashed var(--orange);outline-offset:-3px}
 .calday.picked{background:var(--blue);border-color:var(--blue)}.calday.picked .num{color:var(--orange)}
 .movebar{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
@@ -161,9 +185,6 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .item.agenda .when{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;border-right:1.5px solid var(--line);padding-right:12px;flex-shrink:0}
 .item.agenda .when b{font-size:15px}.item.agenda .when small{font-size:12px;color:var(--muted)}
 .daysheet .exrow .m{display:block;font-size:13px;color:var(--muted)}
-.cchip{font-size:10px;padding:2px 2px;text-align:center;letter-spacing:-.01em}.ccount{display:none}.cshort{display:inline}.cfull{display:none}
-@media (max-width:379px){.cchip{font-size:9px;padding:2px 1px;letter-spacing:-.02em}.calday .num em{padding:0 2px}}
-@media (min-width:520px){.ccount{display:inline}.cchip{font-size:11px}.cshort{display:none}.cfull{display:inline}}
 .sectlab{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 .mvopts{display:grid;gap:8px}
 .mvopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:10px 14px;min-height:64px;color:var(--ink)}
@@ -352,14 +373,18 @@ function calendarHtml(center, byDate, colors){
   let cells = '';
   for (let i = 0; i < 35; i++){
     const d = addDays(from, i), key = ymd(d), list = byDate[key] || [];
-    const cls = ['calday', key===today?'today':'', ymd(mondayOf(d))===mid?'mid':'', key<today?'past':'', CALMARK.from===key?'movefrom':'', CALMARK.sel&&CALMARK.sel.has(key)?'picked':'', CALMARK.min&&key<CALMARK.min?'nogo':''].filter(Boolean).join(' ');
     const showMonth = i===0 || d.getDate()===1;
+    const groups = dayGroups(list), moved = list.some(e=>e.moved_from || e.moved_by_patron), extra = groups.length - 3;
+    const cls = ['calday', key===today?'today':'', ymd(mondayOf(d))===mid?'mid':'', key<today?'past':'', moved?'hasmv':'', CALMARK.from===key?'movefrom':'', CALMARK.sel&&CALMARK.sel.has(key)?'picked':'', CALMARK.min&&key<CALMARK.min?'nogo':''].filter(Boolean).join(' ');
     cells += `<button type="button" class="${cls}" data-cal="${key}" aria-label="${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${list.length?`, ${list.length} exercise${list.length>1?'s':''}`:''}${key===today?', today':''}">
-      <span class="num"><b>${d.getDate()}</b>${showMonth?`<em>${d.toLocaleDateString('en-US',{month:'short'})}</em>`:''}</span>${list.some(e=>e.moved_from || e.moved_by_patron)?'<i class="mvd" aria-label="moved">\u21bb</i>':''}
-      ${dayGroups(list).slice(0,3).map(g=>{ const c = kindColor(g.k, colors); const label = g.k==='other' && g.items.length===1 ? g.items[0].what : g.name;
-        const short = KIND_SHORT[g.k] && label===g.name ? KIND_SHORT[g.k] : '';
-        return `<span class="cchip" style="background:${esc(c)};color:${inkOn(c)}" title="${esc(label)}">${short?`<span class="cfull">${esc(label)}</span><span class="cshort" aria-hidden="true">${esc(short)}</span>`:esc(label)}${g.items.length>1?`<span class="ccount"> \u00d7${g.items.length}</span>`:''}</span>`; }).join('')}
-      ${dayGroups(list).length>3?`<span class="cmore">+more</span>`:''}
+      <span class="num"><b>${d.getDate()}</b>${showMonth?`<em>${d.toLocaleDateString('en-US',{month:'short'})}</em>`:''}</span>${moved?'<i class="mvd" aria-label="moved">\u21bb</i>':''}
+      ${groups.slice(0,3).map(g=>{ const c = kindColor(g.k, colors), style = `background:${esc(c)};color:${inkOn(c)}`;
+        const count = g.items.length>1 ? `<span class="ccount"> \u00d7${g.items.length}</span>` : '';
+        if (g.k==='other' && g.items.length===1){ const nm = g.items[0].what || 'Other';   // one unlabeled exercise: its name on wide calendars, "Other" on narrow ones
+          return `<span class="cchip named" style="${style}" title="${esc(nm)}"><span class="cname">${esc(nm)}</span><span class="cother" aria-hidden="true">Other</span></span>`; }
+        const short = KIND_SHORT[g.k];
+        return `<span class="cchip" style="${style}" title="${esc(g.name)}">${short?`<span class="cfull">${esc(g.name)}</span><span class="cshort" aria-hidden="true">${esc(short)}</span>`:esc(g.name)}${count}</span>`; }).join('')}
+      ${extra>0?`<span class="cmore">+${extra}<span class="cmw"> more</span></span>`:''}
     </button>`;
   }
   return `<div class="callabel">${shortDate(from)} to ${shortDate(to)}</div>
