@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brolic City Fitness | Links</title>
+<meta name="description" content="Brolic City Fitness: personal and holistic training with Dijon Campbell. Instagram, Facebook, the PT Simplicity Model and the training app.">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:title" content="Brolic City Fitness">
+<meta property="og:description" content="Personal and holistic training with Dijon Campbell">
+<meta property="og:image" content="logo.png">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f5f1e6;--soft:#a9a291;--card:#151517;--line:#2a2824;
+--gold:#d8b04a;--gold2:#a97d22;--goldsoft:rgba(216,176,74,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto}
+header{text-align:center;background:radial-gradient(60% 55% at 50% 42%,rgba(216,176,74,.22),transparent 70%),var(--bg);
+padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem);padding-bottom:1.6rem}
+.logo{width:min(62vw,240px);height:auto;aspect-ratio:1;display:block;margin:0 auto 1.4rem;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6));
+animation:pop .7s cubic-bezier(.2,.8,.2,1) backwards}
+h1{font:400 clamp(34px,8.5vw,50px)/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.015em}
+.who{margin:.55rem 0 0;font-size:17px;color:var(--soft)}
+.rule{width:64px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gold2),var(--gold));margin:1.3rem auto 0}
+main{padding-block:22px 40px}
+.links{display:grid;gap:14px}
+.link{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:74px;background:var(--card);color:inherit;
+text-decoration:none;border:1px solid var(--line);border-radius:16px;
+transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+animation:up .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*110ms + 250ms)}
+a.link:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 10px 24px -12px rgba(216,176,74,.55)}
+a.link:active{transform:translateY(0)}
+a.link:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ic{flex:none;width:46px;height:46px;border-radius:12px;background:var(--goldsoft);border:1px solid rgba(216,176,74,.35);display:grid;place-items:center;color:var(--gold)}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tx{flex:1}
+.tx b{display:block;font:600 18px/1.25 Oswald,Inter,sans-serif;letter-spacing:.02em}
+.tx span{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.go{flex:none;color:var(--gold);font-size:22px}
+.soon{border-style:dashed;opacity:.7}
+.tag{flex:none;font-size:13px;color:var(--gold);border:1px solid rgba(216,176,74,.45);border-radius:99px;padding:3px 10px}
+footer{text-align:center;color:var(--soft);font-size:13px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+@keyframes pop{from{opacity:0;transform:scale(.88)}}
+@media (prefers-reduced-motion:reduce){.link,.logo{animation:none;transition:none}}
+</style>
+</head>
+<body>
+
+<header class="pad">
+  <div class="wrap">
+    <img class="logo" src="logo.png" width="256" height="256" alt="Brolic City Fitness logo">
+    <h1>Brolic City Fitness</h1>
+    <p class="who">Personal and holistic training with Dijon Campbell</p>
+    <div class="rule"></div>
+  </div>
+</header>
+
+<main class="pad">
+  <div class="wrap links">
+    <a class="link" style="--i:0" href="https://www.instagram.com/brolic.city.fit/" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg></span>
+      <span class="tx"><b>Instagram</b><span>Workouts, tips and client wins</span></span><span class="go">›</span>
+    </a>
+    <!-- Facebook: swap this div for an <a class="link" href="..."> once the page address is ready -->
+    <div class="link soon" style="--i:1" aria-disabled="true">
+      <span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.2 5 2.5 5 5.8"/></svg></span>
+      <span class="tx"><b>Facebook</b><span>News, events and the BCF community</span></span><span class="tag">Coming soon</span>
+    </div>
+    <a class="link" style="--i:2" href="../simplicity.html">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3" rx="1"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg></span>
+      <span class="tx"><b>See what training could look like</b><span>The PT Simplicity Model</span></span><span class="go">›</span>
+    </a>
+    <div class="link soon" style="--i:3" aria-disabled="true">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/></svg></span>
+      <span class="tx"><b>Training app</b><span>Your plan in your pocket</span></span><span class="tag">Coming soon</span>
+    </div>
+  </div>
+</main>
+
+<footer class="pad">Brolic City Fitness · Personal training · Est. 2026</footer>
+
+</body>
+</html>
