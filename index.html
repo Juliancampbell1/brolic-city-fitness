@@ -117,6 +117,18 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .mtbox .bcfmap{width:96px;height:auto;flex-shrink:0}
 /* patron exercise row with See how */
 .exitem{display:flex;align-items:stretch;gap:8px}
+.tick{flex:0 0 auto;width:48px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;cursor:pointer}
+.tick svg{width:24px;height:24px;fill:none;stroke:transparent;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tick[aria-pressed=true]{background:var(--orange);border-color:var(--orange)}
+.tick[aria-pressed=true] svg{stroke:#111}
+.tick:disabled{opacity:.45;cursor:default}
+.tick:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.exitem.done .item .t{text-decoration:line-through;text-decoration-color:var(--orange);text-decoration-thickness:2px}
+.tickhint{margin:-2px 0 10px;font-size:14px;color:var(--muted)}
+.donetag{font-size:12px;font-weight:700;color:var(--orange);white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion: no-preference){.tick.pop svg{animation:tickpop .32s cubic-bezier(.2,1.4,.4,1)}}
+@keyframes tickpop{from{transform:scale(.4)}to{transform:none}}
 .exitem .item{flex:1 1 auto;min-width:0}
 .seehow{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;border-radius:16px;background:var(--blue);color:var(--orange);font-weight:700;font-size:15px;padding:0 14px;text-decoration:none;min-height:44px}
 .vidpick{margin-top:6px}
@@ -496,7 +508,7 @@ function daySheet(M, key, step){
   const dot = e => `<span class="dot" style="background:${esc(kindColor(kindOf(e), colors))}"></span>`;
   const movedNote = e => { const f = e.moved_from && (M.who === 'patron' || e.moved_by_patron) ? e.moved_from : null;
     return f ? `<span class="hint">\u21bb ${M.who === 'patron' ? 'You moved this' : 'Patron moved this'} from ${esc(medDate(parseYmd(f)))}</span>` : ''; };
-  const plan = list.map(e => `<div class="exrow">${dot(e)}<span class="txt"><span style="font-weight:600;display:block">${esc(e.what)}</span><span class="m">${esc([doseText(e) || e.note, e.effort ? `effort ${e.effort}/10` : '', e.eq].filter(Boolean).join(', '))}</span>${movedNote(e)}</span>${M.who === 'patron' && e.moved_from ? `<button class="linkbtn" data-putback="${esc(e.id)}">Put back</button>` : ''}</div>`).join('');
+  const plan = list.map(e => `<div class="exrow">${dot(e)}<span class="txt"><span style="font-weight:600;display:block">${esc(e.what)}${e.done || e.done_at ? ' <span class="donetag">\u2713 Done</span>' : ''}</span><span class="m">${esc([doseText(e) || e.note, e.effort ? `effort ${e.effort}/10` : '', e.eq].filter(Boolean).join(', '))}</span>${movedNote(e)}</span>${M.who === 'patron' && e.moved_from ? `<button class="linkbtn" data-putback="${esc(e.id)}">Put back</button>` : ''}</div>`).join('');
   let body;
   if (!list.length) body = `<div class="empty">Nothing planned on this day.</div><button class="btn ghost" id="openDay" style="margin-top:14px">${esc(M.openLabel)}</button>`;
   else if (step === 'move') body = `<div class="sectlab" style="margin-top:0">What should move?</div>
@@ -593,6 +605,8 @@ function patronRender(){
   const dayDate = addDays(P.week, P.day);
   const dayActs = d.activities.filter(a => a.performed_on === ymd(dayDate));
   const isThisWeek = ymd(P.week) === ymd(mondayOf(new Date()));
+  const canTick = ymd(dayDate) <= ymd(new Date());
+  const nDone = dayEx.filter(e => e.done).length;
   app.innerHTML = `
   <header class="top"><div class="wrap">
     <div class="row">${logoHtml()}<div><div class="hello">Hi, ${esc(d.first_name)}</div><div class="sub">${BUSINESS}</div></div></div>
@@ -611,8 +625,9 @@ function patronRender(){
     <div class="legend"><span><span class="dot"></span>Training plan</span><span><span class="dot o"></span>My activity</span></div>
     ${dayEx.length ? `<button class="btn small ghost" id="mvThis" style="margin:-4px 0 14px">Move to another day</button>` : ''}
     ${d.notes ? `<div class="note"><div class="flab">This week</div>${esc(d.notes)}</div>` : ''}
+    ${dayEx.length ? `<p class="tickhint" id="tickCount">${canTick ? (nDone === dayEx.length ? `All ${dayEx.length} done. Nice work!` : `${nDone} of ${dayEx.length} done. Tap the box when you finish one.`) : 'You can tick these off on the day.'}</p>` : ''}
     <div class="list">
-      ${dayEx.map((e,i)=>`<div class="exitem"><button class="item" data-ex="${d.exercises.indexOf(e)}"><span class="dot" style="background:${esc(kindColor(kindOf(e), d.type_colors))}"></span><span class="txt"><span class="t">${esc(e.what)}</span><span class="m">${esc([doseText(e) || e.note, e.effort?`effort ${e.effort}/10`:'', e.eq].filter(Boolean).join(', '))}</span></span>${icon.right}</button>${safeUrl(e.video_url) ? `<a class="seehow" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener" aria-label="See how to do ${esc(e.what)}">${icon.play}See how</a>` : ''}</div>`).join('')}
+      ${dayEx.map((e,i)=>`<div class="exitem${e.done?' done':''}">${tickHtml(e, d.exercises.indexOf(e), canTick)}<button class="item" data-ex="${d.exercises.indexOf(e)}"><span class="dot" style="background:${esc(kindColor(kindOf(e), d.type_colors))}"></span><span class="txt"><span class="t">${esc(e.what)}</span><span class="m">${esc([doseText(e) || e.note, e.effort?`effort ${e.effort}/10`:'', e.eq].filter(Boolean).join(', '))}</span></span>${icon.right}</button>${safeUrl(e.video_url) ? `<a class="seehow" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener" aria-label="See how to do ${esc(e.what)}">${icon.play}See how</a>` : ''}</div>`).join('')}
       ${dayActs.map(a=>`<div class="item act"><span class="dot o"></span><span class="txt"><span class="t">${esc(a.activity)}</span><span class="m">${esc([a.action,a.duration].filter(Boolean).join(', '))}</span></span><span class="tag">You logged</span></div>`).join('')}
       ${(!dayEx.length && !dayActs.length) ? `<div class="empty">Nothing on the plan for this day. Did you move anyway? Tap Add activity.</div>` : ''}
     </div>
@@ -623,11 +638,40 @@ function patronRender(){
   document.getElementById('nextW').onclick = () => { P.week = addDays(P.week,7); patronLoad(); };
   app.querySelectorAll('.day').forEach(b => b.onclick = () => { P.day = +b.dataset.day; patronRender(); });
   app.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => showExercise(d.exercises[+b.dataset.ex], d.joint_actions));
+  app.querySelectorAll('[data-tick]').forEach(b => b.onclick = () => toggleDone(d.exercises[+b.dataset.tick], dayEx));
   document.getElementById('addAct').onclick = addActivitySheet;
   const mvThis = document.getElementById('mvThis');
   if (mvThis) mvThis.onclick = async () => { P.view = 'month'; P.calCenter = P.week; await patronLoadCal(); daySheet(PM, ymd(dayDate), 'move'); };
   bindSeg(v => { P.view = v; P.calCenter = P.week; patronLoadCal(); });
 }
+
+/* Tick boxes: tap when an exercise is done. Finishing the whole day gets the big "done" moment. */
+function tickHtml(e, idx, canTick){
+  return `<button type="button" class="tick" data-tick="${idx}" aria-pressed="${e.done ? 'true' : 'false'}" ${canTick ? '' : 'disabled'}
+    aria-label="${esc(e.what)}: ${canTick ? (e.done ? 'done, tap to undo' : 'mark done') : 'you can tick this off on the day'}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7.5"/></svg></button>`;
+}
+function sayLive(msg){
+  let r = document.getElementById('liveMsg');
+  if (!r){ r = document.createElement('div'); r.id = 'liveMsg'; r.className = 'sr'; r.setAttribute('role','status'); r.setAttribute('aria-live','polite'); document.body.appendChild(r); }
+  r.textContent = ''; setTimeout(() => { r.textContent = msg; }, 30);
+}
+async function toggleDone(e, dayEx){
+  if (e._busy) return; e._busy = true;
+  const was = !!e.done; e.done = !was;
+  patronRender(); focusTick(e);
+  const { error } = await sb.rpc('set_patron_exercise_done', { p_token: P.token, p_id: e.id, p_done: e.done });
+  e._busy = false;
+  if (error){ e.done = was; patronRender(); focusTick(e); toast('That didn\u2019t save. Check your connection and try again.'); return; }
+  const n = dayEx.filter(x => x.done).length;
+  if (e.done && n === dayEx.length){
+    celebrate('Day complete!', dayEx.length > 1 ? `All ${dayEx.length} exercises done. Great work today.` : 'Today\u2019s plan is done. Great work.');
+  } else {
+    sayLive(e.done ? `${e.what} done. ${n} of ${dayEx.length} today.` : `${e.what} marked not done.`);
+    if (e.done){ const b = document.querySelector(`[data-tick="${P.data.exercises.indexOf(e)}"]`); if (b) b.classList.add('pop'); }
+  }
+}
+function focusTick(e){ const b = document.querySelector(`[data-tick="${P.data.exercises.indexOf(e)}"]`); if (b) b.focus({ preventScroll:true }); }
 
 function showExercise(e, vocab){
   const s = openSheet(`
@@ -745,7 +789,7 @@ async function loadCal(){
   const w = await sb.from('plan_weeks').select('id,week_start').eq('patron_id', T.patronId).gte('week_start', ymd(addDays(from,-6))).lte('week_start', ymd(to));
   const weeks = w.data || [];
   if (!weeks.length) return;
-  const e = await sb.from('plan_exercises').select('id,week_id,day_of_week,position,what,why_action,kind,moved_by_patron,moved_from,sets,reps,seconds,effort,eq,note,type_time').in('week_id', weeks.map(x=>x.id)).order('position');
+  const e = await sb.from('plan_exercises').select('id,week_id,day_of_week,position,what,why_action,kind,moved_by_patron,moved_from,sets,reps,seconds,effort,eq,note,type_time,done_at').in('week_id', weeks.map(x=>x.id)).order('position');
   const start = Object.fromEntries(weeks.map(x=>[x.id, x.week_start]));
   T.calEx = (e.data||[]).map(x => ({ ...x, date: ymd(addDays(parseYmd(start[x.week_id]), x.day_of_week-1)) }))
     .filter(x => x.date >= ymd(from) && x.date <= ymd(to)).sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.position - b.position);
@@ -802,7 +846,7 @@ function renderTrainer(){
     </section>
     <section class="panel" id="dayPlan"><h3>${DAYS_LONG[T.day]} plan</h3>
       <div class="list">
-        ${dayEx.map(e=>`<div class="exrow"><span class="txt"><span class="t" style="font-weight:600;display:block">${esc(e.what)}</span><span class="hint">${esc([KIND_NAME[e.kind], e.why_action, doseText(e), e.note, e.effort?`effort ${effortText(e.effort)}`:'', e.eq, e.eq_setup].filter(Boolean).join(', '))}</span>
+        ${dayEx.map(e=>`<div class="exrow"><span class="txt"><span class="t" style="font-weight:600;display:block">${esc(e.what)}${e.done_at ? ' <span class="donetag">\u2713 Done</span>' : ''}</span><span class="hint">${esc([KIND_NAME[e.kind], e.why_action, doseText(e), e.note, e.effort?`effort ${effortText(e.effort)}`:'', e.eq, e.eq_setup].filter(Boolean).join(', '))}</span>
           ${e.moved_by_patron?`<span class="movedtag">Moved by patron${e.moved_from?` from ${esc(shortDate(parseYmd(e.moved_from)))}`:''} <button class="linkbtn" data-ack="${e.id}" style="padding:0 0 0 4px;min-height:0">Got it</button></span>`:''}</span>
           <button class="linkbtn" data-move="${e.id}">Move</button><button class="linkbtn" data-copy="${e.id}">Copy</button><button class="linkbtn" data-edit="${e.id}">Edit</button><button class="linkbtn danger" data-del="${e.id}">Delete</button></div>`).join('') || '<p class="hint">No exercises on this day yet.</p>'}
       </div>
