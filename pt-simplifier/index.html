@@ -154,14 +154,6 @@ main.in{padding-block:18px 48px;padding-bottom:max(48px,env(safe-area-inset-bott
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* carried over from the Simplicity Model page */
-/* "not in active use" notice: remove when the trainer says to */
-.paused{display:flex;gap:12px;align-items:flex-start;background:#FFF4D6;border:2px solid #E0B44A;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:.94em}
-.paused b{display:block;font:700 1.06em "Space Grotesk"}
-.paused svg{flex:none;margin-top:2px}
-.doc{display:flex;gap:10px;align-items:flex-start;background:#F7F7F7;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:.86em;color:var(--sub)}
-.doc b{color:var(--ink)}
-.doc svg{flex:none;margin-top:2px}
-@media print{.paused,.doc{break-inside:avoid}}
 .hashnote{background:var(--tint);border-left:5px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9em;margin:0 0 12px}
 .hashnote[hidden],.motion[hidden],details.mt[hidden]{display:none}
 .formal{font-size:.84em;color:var(--sub);margin:-4px 0 8px}.formal b{font-weight:600;color:var(--ink)}
@@ -241,9 +233,6 @@ details.mt[open] .mtthumb{display:none}
 </header>
 
 <main class="in">
-  <!-- NOTICE: remove this block when the trainer says the page is in use -->
-  <div class="paused" role="note"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a6200" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg><span><b>Preview only</b>This page is not actively being used yet. Please don't follow it as a training plan.</span></div>
-  <!-- /NOTICE -->
   <p class="lede rise" style="animation-delay:.16s">Pick a muscle, then the EQ and its setup. Drag the line on the picture to go from the stretched start to the contracted finish.</p>
   <p class="hashnote" id="hashnote" role="status" hidden></p>
 
@@ -275,7 +264,6 @@ details.mt[open] .mtthumb{display:none}
       <button class="gl" id="gl" aria-pressed="false">Glow</button>
     </div>
     <p class="note" id="note"></p>
-    <p class="doc" role="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 6c-2.2 4.6-9.2 9-9.2 9z"/></svg><span><b>Check with your doctor first.</b> Talk to your doctor before you start a new exercise, especially if you have an injury, a health condition, or are pregnant. Stop if anything hurts, and ask a trainer if you're unsure. This page is general information, not medical advice.</span></p>
     <details class="mt" id="mt" hidden><summary><span>Muscles targeted</span><span class="mtthumb" id="mtthumb"></span></summary><div class="mtbody"><div id="mtmap"></div><div class="bcfkeys" id="mtkey"></div></div></details>
     <button type="button" class="printbtn" id="printbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print this card</button>
     <div class="printfoot" id="printfoot"></div>
