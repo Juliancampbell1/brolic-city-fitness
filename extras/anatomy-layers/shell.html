@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Movement self-check · Brolic City Fitness</title>
+<meta name="claude:search" content="A phone-friendly movement self-check with ten short moves, such as a squat, step over, lunge, reach and push-up. For each move you tap the drawing that looks most like what you could do, check both sides, and get a total out of 21 with tips. Results save on your device, compare then and now, and copy as text for a trainer. Dark fitness-app look with anatomy drawings.">
+<meta name="description" content="A phone-friendly movement self-check: try seven moves and three comfort checks, tap the picture closest to what you could do, and share the result with your trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0f10;--ink:#f5f1e6;--soft:#a9a291;--card:#18181a;--line:#2c2a26;--gold:#d8b04a;--goldsoft:rgba(216,176,74,.13);--warn:#ff8a3d;--w:#FF8A3D;--s:#9a958a;--x:#4AA3F0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto}
+header{padding-block:calc(env(safe-area-inset-top,0px) + 2rem) 1rem}
+.kicker{color:var(--gold);font:600 15px Oswald,sans-serif;letter-spacing:.04em}
+h1{font:600 clamp(32px,7vw,46px)/1.05 Oswald,Impact,sans-serif;margin:.2rem 0 .7rem}
+.lead{color:var(--soft);margin:0;max-width:60ch}
+.safe{margin-top:1rem;padding:12px 14px;border-left:3px solid var(--gold);background:var(--goldsoft);border-radius:8px;font-size:15px}
+.need{margin:.9rem 0 0;padding-left:1.2rem;color:var(--soft);font-size:15px}.need b{color:var(--ink)}
+.move{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:22px}
+.move.check{border-style:dashed}
+.move h2{font:600 24px/1.15 Oswald,sans-serif;margin:0}
+.move.check h2 .num{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.num{color:var(--gold)}
+.how{color:var(--soft);margin:.4rem 0 1rem;font-size:15px}
+.q{font-weight:600;margin:0 0 10px}.qs{color:var(--gold);font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.opts:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.opts,.opts:has(> :nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;border:1.5px solid var(--line);border-radius:14px;background:#121213;color:inherit;font:inherit;font-size:14px;line-height:1.3;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.opt:hover{border-color:#5a5140}.opt:active{transform:scale(.98)}
+.opt:focus-visible,.chip:focus-visible,.lyr button:focus-visible,.play:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt[aria-pressed=true]{border-color:var(--gold);background:var(--goldsoft)}
+.opt[aria-pressed=true]::after{content:"\2713";position:absolute;top:6px;right:9px;color:var(--gold);font-weight:700}
+.opt svg{width:100%;max-width:130px;height:auto;aspect-ratio:1/1}.opt svg.crop{overflow:hidden;border-radius:10px}
+.row,.sides{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.sides{margin:0 0 12px}
+.lab{font-weight:600;margin-right:4px}
+.chip{min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:#121213;color:inherit;font:inherit;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--gold);background:var(--goldsoft);color:var(--gold)}
+.chip.yes[aria-pressed=true]{border-color:var(--warn);color:var(--warn);background:rgba(255,138,61,.1)}
+.sd{color:var(--soft);font-size:13px}
+.skip{margin-top:10px;background:none;border:0;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
+.skip[aria-pressed=true]{color:var(--gold)}
+.pain{margin-top:10px}
+.pain textarea,.field input,.field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#121213;color:var(--ink);font:16px Inter,sans-serif}
+.pain textarea{min-height:70px}.pain p{margin:6px 0 0;color:var(--warn);font-size:14px}
+.mirror svg.fig2{transform:scaleX(-1)}
+/* results */
+.res{margin-top:28px}
+.res h2,.ref h2{font:600 26px Oswald,sans-serif;margin:0 0 6px}
+.field{margin:12px 0}.field label{display:block;font-weight:600;margin-bottom:4px}.field .mut{display:block;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{min-height:46px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--gold);background:var(--gold);color:#111;font:600 16px Inter,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold)}
+.mut{color:var(--soft)}
+#r-msg{min-height:1.4em;color:var(--gold);margin:8px 0 0}
+#r-out,#p-out{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;outline:none}
+.tot{display:flex;align-items:baseline;gap:10px}.tot .big{font:600 52px/1 Oswald,sans-serif;color:var(--gold)}.tot .of{font-size:17px}
+.cmp{margin:.6rem 0 1rem}
+.rt{width:100%;border-collapse:collapse;font-size:15px}
+.rt th,.rt td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+.rt thead th{color:var(--soft);font-weight:500;font-size:13px;border-top:0}
+.rt .sc{white-space:nowrap;font-variant-numeric:tabular-nums}.rt .sc b{font-size:18px}
+.flag{color:var(--gold);font-weight:600}.up{color:#7bd389}.dn{color:var(--warn)}
+.painlist{margin-top:12px;padding:10px 12px;border-left:3px solid var(--warn);background:rgba(255,138,61,.08);border-radius:8px}
+.painlist ul{margin:6px 0 0;padding-left:1.2rem}
+#r-copytext{width:100%;min-height:150px;margin-top:10px;background:#121213;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px;font:14px ui-monospace,monospace}
+details.ref,details.coach{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+details summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:32px}
+.reft{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.reft th,.reft td{text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
+.reft th[colspan]{color:var(--gold);padding-top:12px}
+.src{font-size:14px;color:var(--soft);padding-left:1.2rem}
+footer{color:var(--soft);font-size:13px;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
+
+/* ---- layered anatomy figure ---- */
+.stage{margin:0 0 16px;border:1px solid var(--line);border-radius:16px;background:radial-gradient(120% 80% at 50% 30%,#2a2823 0%,#1b1a18 60%,#141413 100%);overflow:hidden}
+.st-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px 0}
+.st-lab{font:600 16px Oswald,sans-serif;color:var(--ink)}
+.phase{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums;min-width:8.5em;text-align:right}
+.stage svg.big{display:block;width:100%;height:min(52vh,340px)}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.views figure{margin:0}.views figcaption{text-align:center;font-size:13px;color:var(--soft)}
+.read{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--soft);padding:2px 12px 0;font-variant-numeric:tabular-nums}
+.read b{display:inline-block;min-width:3.2ch;text-align:right;color:var(--ink);font-weight:600}
+.ctrl{display:flex;align-items:center;gap:12px;padding:12px 14px 4px}
+.play{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#121213;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.play svg{width:16px;height:16px;fill:currentColor}
+.lyr{flex:1;display:flex;flex-direction:column;gap:2px}
+.lyr input{width:100%;accent-color:var(--gold);height:28px;margin:0}
+.lyr .stops{display:flex;justify-content:space-between}
+.lyr button{background:none;border:0;color:var(--soft);font:600 13px Inter,sans-serif;padding:6px 2px;min-height:36px;cursor:pointer}
+.lyr button.on{color:var(--gold)}
+.legend{margin:0;padding:0 14px 12px;font-size:13px;color:var(--soft);min-height:2.6em}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 5px 0 8px;vertical-align:-1px}
+.legend i.w{background:var(--w);margin-left:0}.legend i.s{background:var(--s)}.legend i.x{background:var(--x)}
+.fig2{--os:1;--og:0;--omo:0;--omw:0;--ob:0;--ono:1;--mus:#a8443c;overflow:visible}
+.fig2 .L.sk{opacity:var(--os)}.fig2 .L.gl{opacity:var(--og)}.fig2 .L.mo{opacity:var(--omo)}.fig2 .L.mw{opacity:var(--omw)}.fig2 .L.bn{opacity:var(--ob)}
+.fig2 .mu:not([data-r]),.fig2 .fb:not([data-r]){opacity:var(--ono)}
+.fig2 .sk-b{fill:url(#gsk)}
+.fig2 .shirt,.fig2 .trim{fill:#d8b04a}.fig2 .shorts{fill:#141316}
+.fig2 .neckline{fill:none;stroke:#8a6d24;stroke-width:.8}
+.fig2 .ear{fill:#b48d67}.fig2 .eye{fill:#2a2018}
+.fig2 .far{filter:brightness(.6)}
+.fig2 .floor{stroke:#4a463d;stroke-width:1}.fig2 .shadow{fill:rgba(0,0,0,.35)}
+.fig2 .mu{fill:var(--mus);stroke:#2a0d0b;stroke-width:.45;stroke-linejoin:round}
+.fig2 .fb{fill:url(#fib);pointer-events:none}
+.fig2 .tn{fill:#e6d9c2;stroke:#8c7f68;stroke-width:.35}
+.fig2 .tl{fill:none;stroke:#e6d9c2;stroke-width:.7;stroke-linecap:round}
+.fig2 .bn :is(path,circle,ellipse,rect){fill:#ece4d2;stroke:#8f846f;stroke-width:.45}
+.fig2 .bn .rb{fill:none;stroke:#e4dac4;stroke-width:1.3}
+.fig2 .bn .hb{fill:none;stroke:#ece4d2;stroke-width:1.1;stroke-linecap:round}
+.fig2 .bn .hole{fill:#1a1815}.fig2 .bn .ring{fill:none;stroke:#cfc6b2;stroke-width:1.2}
+.fig2 .gl path{fill:rgba(245,241,230,.05);stroke:rgba(245,241,230,.55);stroke-width:.7}
+.fig2 .mu.ta,.fig2 .mu.pe,.fig2 .mu.lt,.fig2 .mu.tr,.fig2 .mu.fe,.fig2 .mu.tm{fill:#8f3630}
+.fig2 .mu.bi,.fig2 .mu.pc,.fig2 .mu.ff,.fig2 .mu.ms,.fig2 .mu.sc{fill:#b04a40}
+@media print{.stage,.opts,.skip{display:none}}
+</style></head><body>
+<header class="pad"><div class="wrap">
+  <div class="kicker">Brolic City Fitness · Intake</div>
+  <h1>Movement self-check</h1>
+  <p class="lead">Seven moves and three comfort checks, about five minutes. Watch each move, try it, then tap the picture closest to what you could do. It isn\u2019t a grade. This is your starting point, and a retake shows how far training takes you.</p>
+  <div class="safe">Only try what feels safe, and stop if anything hurts. You can skip any move and do it with your trainer at your first session. This is a self-check for your training plan, not a medical test.</div>
+  <ul class="need"><li><b>You\u2019ll need:</b> a dowel or broomstick, a cord or band tied between two chairs, a board or a straight line on the floor, and a friend if you have one.</li><li>For moves done on each side, tap <b>Right</b> or <b>Left</b> above the picture and answer for both. The lower side counts.</li></ul>
+</div></header>
+<main class="pad">
+  <div class="wrap" id="moves"></div>
+  <section class="wrap res" aria-labelledby="r-h">
+    <h2 id="r-h">Your results</h2>
+    <p class="lead">Scores are out of 3 for each move, 21 in all. Any move that hurt scores 0 so your trainer knows to look at it with you.</p>
+    <div class="field"><label for="r-name">First name</label><input id="r-name" autocomplete="given-name" maxlength="40"><span class="mut">Only kept on this phone, so a retake can show then vs now.</span></div>
+    <div class="btns"><button type="button" class="btn" id="r-show">See my results</button></div>
+    <div id="r-out" tabindex="-1" hidden aria-live="polite"></div>
+    <div id="r-acts" hidden><div class="btns"><button type="button" class="btn ghost" id="r-save">Save on this phone</button><button type="button" class="btn ghost" id="r-copy">Copy for my trainer</button></div>
+      <p id="r-msg" role="status"></p><textarea id="r-copytext" hidden readonly aria-label="Result text to copy"></textarea></div>
+  </section>
+  <details class="wrap coach"><summary>For your trainer: paste a result code</summary>
+    <div class="field"><label for="p-code">Result code</label><textarea id="p-code" rows="3" placeholder="BCF1\u2026"></textarea></div>
+    <div class="btns"><button type="button" class="btn ghost" id="p-go">Show result</button></div><div id="p-out" hidden></div>
+  </details>
+  <details class="wrap ref"><summary>How the pictures were set</summary>
+    <p class="mut">Each picture is posed from joint angles, not drawn by hand. The deep squat trunk lean is solved so the body\u2019s centre of mass stays over the feet. Body proportions and segment masses follow standard tables. Angles below are what the figures show for each choice (the number in brackets is its score); they are close approximations, not exact measurements.</p>
+    <table class="reft"><tbody id="ref-body"></tbody></table>
+    <p class="mut" style="margin-top:12px">Sources</p>
+    <ul class="src">
+      <li>Cook G, Burton L, Hoogenboom B. Pre-participation screening: the use of fundamental movements as an assessment of function, Parts 1 and 2. North American Journal of Sports Physical Therapy. 2006;1(2):62\u201372 and 1(3):132\u2013139.</li>
+      <li>Winter DA. Biomechanics and Motor Control of Human Movement. 4th ed. Wiley; 2009 (body segment lengths and masses).</li>
+      <li>Hemmerich A, Brown H, Smith S, Marthandam SS, Wyss UP. Hip, knee, and ankle kinematics of high range of motion activities of daily living. Journal of Orthopaedic Research. 2006;24(4):770\u2013781 (deep squat joint angles).</li>
+    </ul>
+  </details>
+</main>
+<footer class="pad"><div class="wrap">Brolic City Fitness · Movement self-check</div></footer>
+<script>
+/*ENGINE*/
+/*TESTS*/
+/*APP*/
+</script>
+</body></html>
