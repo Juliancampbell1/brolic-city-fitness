@@ -46,6 +46,7 @@ a.link:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .soon{border-style:dashed;opacity:.7}
 .tag{flex:none;font-size:13px;color:var(--gold);border:1px solid rgba(216,176,74,.45);border-radius:99px;padding:3px 10px}
 footer{text-align:center;color:var(--soft);font-size:13px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+footer .fine{max-width:520px;margin:0 auto 12px;font-size:12px;line-height:1.5;opacity:.8}
 @keyframes up{from{opacity:0;transform:translateY(22px)}}
 @keyframes pop{from{opacity:0;transform:scale(.88)}}
 @media (prefers-reduced-motion:reduce){.link,.logo{animation:none;transition:none}}
@@ -84,7 +85,10 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding-bottom:calc(28
   </div>
 </main>
 
-<footer class="pad">Brolic City Fitness · Personal training · Est. 2026</footer>
+<footer class="pad">
+  <p class="fine">The Brolic City Fitness app simplifies fitness information, gives trainers a place to share fitness tasks with their patrons, and helps patrons stay accountable. Its content is general information checked by a BCF trainer. It is not medical advice and does not replace your doctor; check with your doctor before starting a new exercise program, and stop if anything hurts.</p>
+  Brolic City Fitness · Personal training · Est. 2026
+</footer>
 
 </body>
 </html>
