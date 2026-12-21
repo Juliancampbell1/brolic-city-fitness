@@ -172,6 +172,7 @@ details.mt[open] .mtthumb{display:none}
 .bcfkey.w i{background:#FF8A3D}.bcfkey.s i{border:1.5px dashed #8a8a8a}.bcfkey.n i{background:#8f8b80}.bcfkey.r i{background:rgba(74,163,240,.35);border:1px solid rgba(74,163,240,.7)}
 .printbtn{margin-top:12px;min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;font-weight:600;font-size:.94em;display:inline-flex;align-items:center;gap:8px}
 .printhead,.printfoot{display:none}
+.fine[data-print]{display:none}
 /* plan table: simple or detailed */
 .plan{margin-top:26px}
 .plan h2{font:700 clamp(22px,5.6vw,28px)/1.15 "Space Grotesk";margin:0 0 6px}
@@ -186,6 +187,8 @@ details.mt[open] .mtthumb{display:none}
 .pnotes{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:4px}
 .plan.complex .pnotes{display:grid}
 .pnotes div{background:var(--card);border-radius:12px;padding:10px 12px;font-size:.88em}.pnotes b{display:block;font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.fine{font-size:.78em;line-height:1.5;color:#777;margin:22px 0 0;text-align:center}
+@media print{.fine{display:none!important}.fine[data-print]{display:block!important;margin-top:8px;font-size:9px;text-align:left}}
 .foot{font-size:.8em;color:var(--sub);margin-top:10px}
 @page{size:letter;margin:.45in}
 @media print{
@@ -267,6 +270,7 @@ details.mt[open] .mtthumb{display:none}
     <details class="mt" id="mt" hidden><summary><span>Muscles targeted</span><span class="mtthumb" id="mtthumb"></span></summary><div class="mtbody"><div id="mtmap"></div><div class="bcfkeys" id="mtkey"></div></div></details>
     <button type="button" class="printbtn" id="printbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print this card</button>
     <div class="printfoot" id="printfoot"></div>
+    <p class="fine" hidden data-print>General exercise information, checked by your Brolic City Fitness trainer. Check with your doctor before starting something new, and stop if anything hurts.</p>
   </section>
 
   <div class="why rise" style="animation-delay:.32s">
@@ -283,6 +287,7 @@ details.mt[open] .mtthumb{display:none}
     <div class="pnotes"><div><b>Mon · Pull</b>EQ + function</div><div><b>Tue · Push</b>EQ</div><div><b>Wed · Legs + acc</b>Posture</div><div><b>Every week</b>Mobility, flexibility, cardio and learning progress</div></div>
     <p class="foot">Example plan, not a real client. Detailed values show the layers. Effort is rated 1 to 10, about 10% per point.</p>
   </section>
+  <p class="fine">General exercise information, checked by your Brolic City Fitness trainer. Check with your doctor before starting something new, and stop if anything hurts.</p>
 </main>
 <script src="../bodymap.js"></script>
 
