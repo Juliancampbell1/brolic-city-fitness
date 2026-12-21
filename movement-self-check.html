@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Movement self-check · Brolic City Fitness</title>
+<meta name="claude:search" content="A phone-friendly movement self-check with ten short moves, such as a squat, step over, lunge, reach and push-up. For each move you tap the drawing that looks most like what you could do, check both sides, and get a total out of 21 with tips. Results save on your device, compare then and now, and copy as text for a trainer. Dark fitness-app look with animated figure drawings, including a side and back view of the shoulder reach.">
 <meta name="description" content="A phone-friendly movement self-check: try seven moves and three comfort checks, tap the picture closest to what you could do, and share the result with your trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,7 +33,7 @@ h1{font:600 clamp(32px,7vw,46px)/1.05 Oswald,Impact,sans-serif;margin:.2rem 0 .7
 .opt:focus-visible,.chip:focus-visible,.lyr button:focus-visible,.play:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .opt[aria-pressed=true]{border-color:var(--gold);background:var(--goldsoft)}
 .opt[aria-pressed=true]::after{content:"\2713";position:absolute;top:6px;right:9px;color:var(--gold);font-weight:700}
-.opt svg{width:100%;max-width:130px;height:auto;aspect-ratio:1/1}
+.opt svg{width:100%;max-width:130px;height:auto;aspect-ratio:1/1}.opt svg.crop{overflow:hidden;border-radius:10px}
 .row,.sides{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .sides{margin:0 0 12px}
 .lab{font-weight:600;margin-right:4px}
@@ -79,8 +80,10 @@ footer{color:var(--soft);font-size:13px;padding-block:28px calc(28px + env(safe-
 .st-lab{font:600 16px Oswald,sans-serif;color:var(--ink)}
 .phase{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums;min-width:8.5em;text-align:right}
 .stage svg.big{display:block;width:100%;height:min(52vh,340px)}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.views figure{margin:0}.views figcaption{text-align:center;font-size:13px;color:var(--soft)}
 .read{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--soft);padding:2px 12px 0;font-variant-numeric:tabular-nums}
 .read b{display:inline-block;min-width:3.2ch;text-align:right;color:var(--ink);font-weight:600}
+.ctrl:not(:has(.lyr)){justify-content:center;padding:10px 14px 14px}
 .ctrl{display:flex;align-items:center;gap:12px;padding:12px 14px 4px}
 .play{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#121213;color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .play svg{width:16px;height:16px;fill:currentColor}
@@ -149,7 +152,7 @@ footer{color:var(--soft);font-size:13px;padding-block:28px calc(28px + env(safe-
 </main>
 <footer class="pad"><div class="wrap">Brolic City Fitness · Movement self-check</div></footer>
 <script>
-/* ---------- Layered anatomy figure (side view) ----------
+/* ---------- Layered anatomy figure (side view, plus a back view) ----------
    Screen coordinates: x right = the figure's front, y down. Segment angles: 0 = pointing up,
    positive = turning toward the front (clockwise on screen), 180 = pointing down. */
 const FIG=(()=>{
@@ -320,7 +323,94 @@ function roles(m,map,k){
     const c=ROLE[r],t=r==='s'?Math.min(1,.35+k):k;
     p.style.fill=`rgb(${c.map((v,i)=>Math.round(BASE[i]+(v-BASE[i])*t)).join(',')})`;p.dataset.r=r;fb.dataset.r=r}
 }
-return {fk,pose,make,roles,squatTau,READ,DEFS,ik,ad,dr,ds,at,lp,la,wrap,rS};
+
+/* ---------- Back view (for moves where the side view hides what matters) ----------
+   World coordinates, floor at y 0, figure's right side on the screen's right.
+   The near (n) arm sits on the right, the far (f) arm on the left, so muscle roles match the side view. */
+const BACK=(()=>{
+const mir=P=>P.map(([x,y])=>[-x,y]);
+const sym=R=>R.concat(mir(R.slice(1,-1)).reverse());                         // R runs top to bottom on the right, x=0 at both ends
+const pts=P=>P.map(([x,y])=>`${n(x)},${n(y)}`).join(' ');
+const both=(g,R)=>[[g,R],[g,mir(R)]];
+const SH=[19,-162];
+const O={
+ trunk:sym([[0,-176],[5.5,-176],[6.5,-171],[13,-168.5],[20,-167],[24.5,-163],[25,-156],[22,-149],[19.5,-145],[18.6,-136],[16,-126],[13.6,-117],[14.4,-110],[16.4,-102],[16.6,-94],[14,-88],[7,-85.6],[0,-87.5]]),
+ head:sym([[0,-199.5],[6.6,-197.6],[10.4,-192],[11,-185],[9.6,-179.6],[6.4,-176.6],[0,-175.6]]),
+ leg:[[1.5,-88],[9,-89],[16.2,-96],[15.6,-80],[14,-66],[12.6,-57],[13.4,-48],[13.6,-38],[11.6,-24],[9.6,-13],[9.2,-6],[10.4,-1.6],[8,.2],[4.6,.2],[3.6,-3],[4.2,-9],[3.8,-20],[2.8,-34],[2.6,-46],[3.2,-56],[2.4,-70]],
+ upper:[[0,-7],[6,-4.5],[6.4,6],[5.4,18],[4.4,30],[3.4,37.5],[0,38.8],[-3.4,37.5],[-4.4,30],[-5.4,18],[-6.4,6],[-6,-4.5]],
+ fore:[[0,-3],[4.4,-1],[4.6,7],[3.6,18],[2.6,29],[0,30],[-2.6,29],[-3.6,18],[-4.6,7],[-4.4,-1]]
+};
+const MUB={
+ legs:[...both('h',[[3,-88],[9,-88],[15,-90],[15,-80],[13.6,-66],[12,-58],[9.6,-60],[7,-57],[4.4,-60],[3.2,-70]]),
+       ...both('c',[[3.4,-54],[8,-56],[12.6,-55],[13.4,-46],[13,-36],[10,-30],[8,-36],[6.6,-30],[3.4,-36],[2.8,-46]])],
+ trunk:[...both('e',[[1.2,-130],[4,-131],[5.4,-120],[6,-110],[5.4,-102],[1.2,-100]]),
+        ...both('lt',[[3,-140],[8,-147],[14,-150],[19.6,-147],[18.6,-136],[16,-126],[13.8,-117],[9,-112.6],[3,-111.6],[2.4,-126]]),
+        ...both('rc',[[11,-157],[17,-162],[21.4,-160],[20,-150],[14,-149.6],[8,-147.6]]),
+        ['t',sym([[0,-176],[5,-175.6],[6.8,-171],[14,-168.4],[20,-166.4],[17,-162],[11,-157],[6,-146],[2.6,-132],[0,-127]])],
+        ...both('gl',[[8,-108.6],[14.4,-111],[16.4,-102],[15,-103.6],[10,-104]]),
+        ...both('gl',[[1,-104],[8,-107.6],[15,-104],[16.6,-96],[15,-89],[8,-86],[1.4,-88]])],
+ head:[['tm',sym([[0,-199],[6.4,-197.2],[10,-191.6],[10.4,-185],[6,-182.6],[0,-183.4]])],
+       ...both('sc',[[1.2,-183],[5.6,-182.4],[7.4,-178],[6.4,-175.6],[1.4,-175.8]])],
+ upper:[['tr',[[-4.8,8],[-1,12],[1,12],[4.8,8],[4.4,22],[3,33],[1.4,36],[-1.4,36],[-3,33],[-4.4,22]]],
+        ['d',[[0,-7.6],[6.2,-4.4],[6.6,4],[4.4,12],[0,16],[-4.4,12],[-6.6,4],[-6.2,-4.4]]]],
+ fore:[['fe',[[3.8,0],[4.2,7],[3,18],[1.4,26],[-1.4,26],[-3,18],[-4.2,7],[-3.8,0]]]]
+};
+const vert=[];for(let y=-173;y<=-103;y+=5.4)vert.push(`<rect x="-1.9" y="${n(y-1.6)}" width="3.8" height="3.4" rx="1"/>`);
+const ribs=[];for(let y=-160;y<=-124;y+=6)for(const s of [1,-1])ribs.push(`M${2*s} ${y} C${10*s} ${y-2.4} ${16.4*s} ${y+1.4} ${17*s} ${y+8.6}`);
+const legBone=s=>`<path d="M${10*s} -99 L${8.6*s} -60 L${6.4*s} -60 L${8*s} -100Z"/><ellipse cx="${7.6*s}" cy="-56" rx="5.4" ry="3.4"/><path d="M${8.6*s} -53 L${8*s} -10 L${6.4*s} -10 L${6*s} -53Z"/><path d="M${11.6*s} -52 L${10.8*s} -11 L${10*s} -11 L${10.6*s} -52Z"/><ellipse cx="${7.6*s}" cy="-6" rx="3.6" ry="2.6"/>`;
+const BN={
+ legs:legBone(1)+legBone(-1),
+ trunk:`<path class="rb" d="${ribs.join('')}"/>${vert.join('')}<path d="M${pts(sym([[0,-109],[6,-111],[14,-114],[16,-106],[13,-98],[9,-94],[4,-92],[0,-96]])).replace(/ /g,' L')}Z"/><circle class="ring" cx="10" cy="-100" r="3.6"/><circle class="ring" cx="-10" cy="-100" r="3.6"/>`,
+ head:'<ellipse cx="0" cy="-187.6" rx="9.6" ry="11.4"/><path d="M-1.8 -177 L1.8 -177 L1.6 -175 L-1.6 -175Z"/>',
+ scap:`<path d="M5 -161 L15.4 -163.6 L16.8 -161 L11 -146 L8.4 -146.6Z"/><path class="rb" d="M6 -158.6 L16.6 -161.4"/>`,
+ upper:'<circle cx="0" cy="-.4" r="4"/><path d="M-1.4 2 L1.4 2 L1.2 34 L-1.2 34Z"/><ellipse cx="0" cy="35.8" rx="5" ry="2.8"/>',
+ fore:'<path d="M-2.6 0 L-.8 0 L-1.4 28 L-2.6 28Z"/><path d="M.8 0 L2.6 0 L2.4 28 L.8 28Z"/>'
+};
+const TN={
+ legs:[1,-1].map(s=>`<path class="tn" d="M${5.6*s} -36 L${8.8*s} -36 L${8.2*s} -9 L${6.6*s} -9Z"/>`).join(''),
+ fore:'<path class="tl" d="M1.6 20 L1.2 29 M-1.2 20 L-1.2 29"/>'
+};
+const CL={
+ trunk:'<g clip-path="url(#cpb-body)"><rect class="shirt" x="-40" y="-169.6" width="80" height="55.6"/><rect class="shorts" x="-40" y="-114" width="80" height="40"/><rect class="trim" x="-40" y="-115" width="80" height="1.4"/></g>',
+ upper:'<g clip-path="url(#cpb-upper)"><rect class="shirt" x="-12" y="-12" width="24" height="20"/></g>'
+};
+const pathOf=P=>sp(P);
+function stack(key,o,lite,extraSk=''){
+  const d=Array.isArray(o)?o.map(pathOf).join(''):'';
+  const sk=`<g class="L sk">${d?`<path class="sk-b" d="${d}"/>`:''}${CL[key]||''}${extraSk}</g>`;
+  if(lite)return sk;
+  const mw=(MUB[key]||[]).map(([g,P])=>{const p=sp(P);return `<path class="mu ${g}" d="${p}"/><path class="fb" d="${p}"/>`}).join('');
+  return `${sk}<g class="L bn">${BN[key]||''}</g><g class="L mo">${TN[key]||''}</g><g class="L mw">${mw}</g><g class="L gl">${d?`<path d="${d}"/>`:''}</g>`;
+}
+const LEGS=[O.leg,mir(O.leg)];
+const legsSk=`<g class="L sk"><g clip-path="url(#cpb-body)"><rect class="shorts" x="-40" y="-114" width="80" height="40"/></g></g>`;
+const EARS='<ellipse class="ear" cx="10.6" cy="-186" rx="1.8" ry="3"/><ellipse class="ear" cx="-10.6" cy="-186" rx="1.8" ry="3"/>';
+const arm=(s,l)=>`<g data-s="${s}upper">${stack('upper',[O.upper],l)}</g><g data-s="${s}fore"><g class="L sk">${ELB}</g>${stack('fore',[O.fore],l)}</g><g data-s="${s}hand">${layers('hand',l)}</g>`;
+const markup=l=>`<ellipse class="shadow" cx="0" cy="1.6" rx="22" ry="3.4"/><line class="floor" x1="-400" y1="0" x2="400" y2="0"/>
+<g class="wr"><g class="pb"></g><g class="bd"><g data-s="legs">${stack('legs',LEGS,l)}${l?legsSk:''}</g>
+<g data-s="trunk">${stack('trunk',[O.trunk],l)}</g>${l?'':`<g class="L bn"><g data-s="nscap">${BN.scap}</g><g data-s="fscap" transform="scale(-1 1)"><g>${BN.scap}</g></g></g>`}
+<g data-s="head">${stack('head',[O.head],l,EARS)}</g>${arm('f',l)}${arm('n',l)}</g><g class="pf"></g></g>`;
+const DEFSB=`<clipPath id="cpb-body"><path d="${sp(O.trunk)}${sp(O.leg)}${sp(mir(O.leg).reverse())}"/></clipPath><clipPath id="cpb-upper"><path d="${sp(O.upper)}"/></clipPath>`;
+function bmake(svg,lite){
+  svg.innerHTML=markup(lite);const m={svg,wr:svg.querySelector('.wr'),pb:svg.querySelector('.pb'),pf:svg.querySelector('.pf'),shadow:svg.querySelector('.shadow'),mus:[]};
+  svg.querySelectorAll('[data-s]').forEach(g=>m[g.dataset.s]=g);
+  if(m.fscap)m.fscap=m.fscap.firstElementChild;
+  svg.querySelectorAll('.mu').forEach(p=>{const sc=p.closest('[data-s]').dataset.s,side=/^[nf](upper|fore|hand)$/.test(sc)?sc[0]:'';
+    m.mus.push([p,side,p.getAttribute('class').split(' ')[1],p.nextElementSibling])});
+  return m;
+}
+/* q: {n:{E,W,Hd},f:{...},sn,sf}: elbow, wrist and hand-tip points. A segment that points toward or away
+   from the viewer comes out shorter, which is how it looks from behind. sn/sf: shoulder blade turn in degrees. */
+function bpose(m,q){const out={};
+  for(const s of ['n','f']){const {E,W,Hd}=q[s],S=s==='n'?SH:[-SH[0],SH[1]],k=(a,b,l)=>Math.max(.2,Math.min(1,ds(a,b)/l));
+    T(m[s+'upper'],S,dr(S,E)-180,k(S,E,37));T(m[s+'fore'],E,dr(E,W)-180,k(E,W,29));T(m[s+'hand'],W,dr(W,Hd)-180,k(W,Hd,19));out[s]={S,E,W,Hd}}
+  if(m.nscap)m.nscap.setAttribute('transform',`rotate(${n(q.sn||0)} 13 -161)`);
+  if(m.fscap)m.fscap.setAttribute('transform',`rotate(${n(q.sf||0)} 13 -161)`);
+  return out;
+}
+return {make:bmake,pose:bpose,SH,DEFS:DEFSB};
+})();
+return {fk,pose,make,roles,squatTau,READ,DEFS:DEFS.replace('</defs>',BACK.DEFS+'</defs>'),BACK,ik,ad,dr,ds,at,lp,la,wrap,rS};
 })();
 
 /* ---------- The moves ----------
@@ -337,7 +427,7 @@ const dowelEnd=(p,r=3.4)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)
 const stick=(a,b,w=3.2)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${WOODD}" stroke-width="${w+1.4}" stroke-linecap="round"/><line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${WOOD}" stroke-width="${w}" stroke-linecap="round"/>`;
 const board=(x1,x2,y,h=4)=>`<rect x="${x1.toFixed(1)}" y="${(y-h).toFixed(1)}" width="${(x2-x1).toFixed(1)}" height="${h}" rx="1" fill="#5d4c36" stroke="#3a2f22" stroke-width=".8"/>`;
 const tick=(x,y1,y2)=>`<line x1="${x.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#d8b04a" stroke-width="1.6" stroke-linecap="round"/>`;
-const gap=(a,b)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#d8b04a" stroke-width="1.6" stroke-dasharray="2.5 2"/>`;
+const gap=(a,b,c='#d8b04a')=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="1.8" stroke-dasharray="2.5 2"/>`;
 const fist=p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.6" fill="#c9a680" stroke="#6d5238" stroke-width=".8"/>`;
 const wobble=(x,y)=>`<path d="M${x-9} ${y} q3 -4 6 0 t6 0 t6 0 M${x-9} ${y+5} q3 -4 6 0 t6 0 t6 0" fill="none" stroke="#d8b04a" stroke-width="1.4" stroke-linecap="round"/>`;
 
@@ -416,7 +506,14 @@ const reach={id:'reach',title:'Shoulder reach',sides:true,sideWord:'top hand',sh
     return fk({tau:0,hd:0,n:{...STAND,ua:L(180,a1),fa:L(180,b1),ha:180,hs:1-.45*d},f:{...STAND,ua:L(180,a2),fa:L(180,b2),ha:L(180,0),hs:1-.45*d},an:['n',17]})},
   roles:()=>({lt:'x',pc:'x','n.tr':'x','n.d':'w','f.d':'x','f.bi':'x',a:'s',e:'s',t:'s'}),
   read:[['Top arm',(f)=>READ.shoulder(f,f.n)],['Gap',(f,p)=>p.d<1?null:p.g,'hands']],
-  props(f,p){if(p.d<.98)return ['',''];const a=lp(f.n.W,f.n.Hd,.6),b=lp(f.f.W,f.f.Hd,.6);return ['',fist(a)+fist(b)+gap(a,b)]}
+  props(f,p){if(p.d<.98)return ['',''];const a=lp(f.n.W,f.n.Hd,.6),b=lp(f.f.W,f.f.Hd,.6);return ['',fist(a)+fist(b)+gap(a,b)]},
+  /* back view, one to one with the side view: every elbow, wrist and hand height is taken from the side
+     figure of the same frame, so the two pictures always line up. Only the side-to-side position is added. */
+  back(p,f){const S=FIG.BACK.SH,d=p.d,b=Math.sin(Math.PI*d),y=q=>S[1]+(q[1]-f.Sh[1]);
+    const top={E:[S[0]+3+8*b-8*d,y(f.n.E)],W:[(S[0]+4)*(1-d)+1*d+8*b,y(f.n.W)],Hd:[(S[0]+4)*(1-d)+1*d+6*b,y(f.n.Hd)]};
+    const bot={E:[-S[0]-3-5*d-4*b,y(f.f.E)],W:[(-S[0]-4)*(1-d)-1*d-3*b,y(f.f.W)],Hd:[(-S[0]-4)*(1-d)-1*d-2*b,y(f.f.Hd)]};
+    return {n:top,f:bot,sn:-24*d,sf:12*d,d}},
+  bprops(o,q){if(q.d<.98)return ['',''];const a=lp(o.n.W,o.n.Hd,.6),b=lp(o.f.W,o.f.Hd,.6);return ['',gap(a,b,'#1a1815')+fist(a)+fist(b)]}
 };
 
 /* Comfort check: hand on the opposite shoulder, lift the elbow. Links to the shoulder reach. */
@@ -446,21 +543,23 @@ const aslr={id:'aslr',title:'Straight leg raise',sides:true,sideWord:'lifting le
 };
 
 /* 6 · Push-up. Face down, toes tucked; the whole body should rise as one piece.
-   up 0..1, hx = hands forward of the shoulders (forehead or chin level), k = how much the legs rise with the trunk. */
+   up 0..1, hx = hands forward of the shoulders (negative = beside the chest), knee = from the knees, k = how much the legs rise with the trunk. */
 function pushBody(at_,al){const th=-90-al,ft=90-al,B=[0,0],A=[B[0]-FIG.rS(ft,[17,8])[0],B[1]-FIG.rS(ft,[17,8])[1]],K=ad(A,49,th+180),H=ad(K,49,th+180);
   const tau=90-at_;return {H,tau,Sh:ad(H,58,tau),th,ft}}
-function pushPose(p,maxL){const b0=pushBody(0,0),Wt=[b0.Sh[0]+p.hx,-3],L0=ds(b0.Sh,Wt),Lr=L0+((maxL||65.5)-L0)*p.up;
-  let lo=0,hi=75;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(ds(pushBody(m,m*p.k).Sh,Wt)<Lr)lo=m;else hi=m}
-  const a=(lo+hi)/2,b=pushBody(a,a*p.k),[ua,fa]=ik(b.Sh,Wt,37,29,-1),arm={ua,fa,ha:90},leg={th:b.th,sh:b.th,ft:b.ft};
+/* knee push-up: knees on the floor, shins up behind, body straight from knee to head */
+function kneeBody(at_){const K=[0,-4.6],sh=-62,A=ad(K,49,sh),H=ad(K,49,90-at_),tau=90-at_;return {H,tau,Sh:ad(H,58,tau),th:-90-at_,sh,ft:sh-180}}
+function pushPose(p,maxL){const body=p.knee?(a,al)=>kneeBody(a):pushBody,b0=body(0,0),Wt=[b0.Sh[0]+p.hx,-3],L0=ds(b0.Sh,Wt),Lr=L0+((maxL||65.5)-L0)*p.up;
+  let lo=0,hi=75;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(ds(body(m,m*p.k).Sh,Wt)<Lr)lo=m;else hi=m}
+  const a=(lo+hi)/2,b=body(a,a*p.k),[ua,fa]=ik(b.Sh,Wt,37,29,-1),arm={ua,fa,ha:90},leg={th:b.th,sh:b.sh??b.th,ft:b.ft};
   return fk({H:b.H,tau:b.tau,hd:b.tau,n:{...leg,...arm},f:{...leg,...arm}})}
 const push={id:'push',title:'Push-up',sides:false,shadow:70,link:'cpress',
-  how:'Lie face down, toes tucked, hands flat with your thumbs level with your forehead. Push up so your whole body rises as one piece. If you can\u2019t, try once more with your thumbs level with your chin.',
+  how:'Lie face down, toes tucked, hands flat beside your chest, in line with your lower ribs. Push up so your whole body rises as one piece. If you can\u2019t, try once more from your knees.',
   q:'How did the push-up go?',
   ph:['Lying down','Pushing up','Up','Lowering'],
   rest:p=>({...p,up:0}),
-  picks:[['My hips stayed down or my back sagged',1,{up:1,hx:27,k:.3}],
-         ['Rose in one piece, but only with my hands at chin level',2,{up:1,hx:14,k:1}],
-         ['Rose in one piece with my hands at forehead level',3,{up:1,hx:27,k:1}]],
+  picks:[['My hips stayed down or my back sagged',1,{up:1,hx:-6,k:.3}],
+         ['Rose in one piece from my knees',2,{up:1,hx:-6,k:1,knee:1}],
+         ['Rose in one piece from my toes',3,{up:1,hx:-6,k:1}]],
   build:p=>pushPose(p),
   roles:()=>({tr:'w',pc:'w',d:'w',a:'s',e:'s',gl:'s',q:'s'}),
   read:[['Body bend',(f)=>Math.abs(FIG.wrap(f.tau-(FIG.dr(f.f.K,f.H))))],['Elbow',(f)=>READ.elbow(f,f.n)]],
@@ -512,6 +611,8 @@ return [squat,hurdle,lunge,reach,cshoulder,aslr,push,cpress,rotary,crock];
 /* ---------- Page ---------- */
 (()=>{
 document.body.insertAdjacentHTML('afterbegin',FIG.DEFS);
+/* LAYERS: true brings back the Skin / Muscle / Bone slider (muscle roles and bones are all still in engine.js). */
+const LAYERS=false;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -526,14 +627,15 @@ const ST={};MOVES.forEach(m=>ST[m.id]={pick:{},pain:null,where:'',skip:false});
 let num=0;
 const stageHtml=m=>`<div class="stage">
   <div class="st-top"><span class="st-lab">Watch the full move</span><span class="phase" aria-live="off"></span></div>
-  <svg class="fig2 big" role="img" aria-label="Animated side view: ${esc(m.title)}"></svg>
+  ${m.back?`<div class="views"><figure><svg class="fig2 big" role="img" aria-label="Animated side view: ${esc(m.title)}"></svg><figcaption>Side</figcaption></figure><figure><svg class="fig2 big back" role="img" aria-label="Animated back view, moving with the side view: ${esc(m.title)}"></svg><figcaption>Back</figcaption></figure></div>`
+  :`<svg class="fig2 big" role="img" aria-label="Animated side view: ${esc(m.title)}"></svg>`}
   <div class="read">${m.read.map(r=>`<span>${r[0]} <b>–</b></span>`).join('')}</div>
   <div class="ctrl">
     <button type="button" class="play" aria-label="Pause"><svg viewBox="0 0 16 16">${PAUSE}</svg></button>
-    <div class="lyr"><input type="range" min="0" max="2" step="0.01" value="0" aria-label="Body layer: skin, muscle or bone">
-      <div class="stops"><button type="button" data-v="0" class="on">Skin</button><button type="button" data-v="1">Muscle</button><button type="button" data-v="2">Bone</button></div></div>
+    ${LAYERS?`<div class="lyr"><input type="range" min="0" max="2" step="0.01" value="0" aria-label="Body layer: skin, muscle or bone">
+      <div class="stops"><button type="button" data-v="0" class="on">Skin</button><button type="button" data-v="1">Muscle</button><button type="button" data-v="2">Bone</button></div></div>`:''}
   </div>
-  <p class="legend">Slide to see what\u2019s moving under the skin.</p>
+  ${LAYERS?`<p class="legend">Slide to see what\u2019s moving under the skin.</p>`:''}
 </div>`;
 const sideTabs=m=>m.sides?`<div class="sides" role="group" aria-label="Which side"><span class="lab">Side (${m.sideWord}):</span>${SIDES.map(([k,w],i)=>`<button type="button" class="chip side" data-side="${k}" aria-pressed="${i?'false':'true'}">${w}<span class="sd" data-sd="${k}"></span></button>`).join('')}</div>`:'';
 $('#moves').innerHTML=MOVES.map(m=>{const head=m.check?`<span class="num">Comfort check</span><br>`:`<span class="num">${++num}.</span> `;
@@ -554,36 +656,49 @@ $('#moves').innerHTML=MOVES.map(m=>{const head=m.check?`<span class="num">Comfor
 const box=(m)=>{const b=m.wr.getBBox(),t=m.wr.transform.baseVal.consolidate(),e=t?t.matrix.e:0,f=t?t.matrix.f:0;return [b.x+e,b.y+f,b.x+b.width+e,b.y+b.height+f]};
 const fit=(svg,bs,pad=8)=>{const x0=Math.min(...bs.map(b=>b[0]))-pad,y0=Math.min(...bs.map(b=>b[1]))-pad,x1=Math.max(...bs.map(b=>b[2]))+pad,y1=Math.max(...bs.map(b=>b[3]))+pad*.6;
   svg.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1-x0).toFixed(1)} ${(y1-y0).toFixed(1)}`)};
+/* side and back share one scale and one floor line, each centred in its half */
+function fitPair(a,ba,b,bb,pad){const ext=bs=>[Math.min(...bs.map(x=>x[0])),Math.min(...bs.map(x=>x[1])),Math.max(...bs.map(x=>x[2])),Math.max(...bs.map(x=>x[3]))];
+  const A=ext(ba),B=ext(bb),y0=Math.min(A[1],B[1])-pad,y1=Math.max(A[3],B[3])+pad*.6,w=Math.max(A[2]-A[0],B[2]-B[0])+2*pad;
+  for(const [s,E] of [[a,A],[b,B]]){const cx=(E[0]+E[2])/2;s.setAttribute('viewBox',`${(cx-w/2).toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${(y1-y0).toFixed(1)}`)}}
 function draw(m,fg,p,k){const f=m.build(p);FIG.pose(fg,f);
   const [b,fr]=m.props(f,p,-f.dy);fg.pb.innerHTML=b;fg.pf.innerHTML=fr;
   fg.shadow.setAttribute('cx',(f.H[0]+f.dx).toFixed(1));fg.shadow.setAttribute('rx',m.shadow);
-  if(k!=null&&fg.mus.length)FIG.roles(fg,m.roles(p),k);return f}
+  if(k!=null&&fg.mus.length)FIG.roles(fg,m.roles(p),k);
+  if(fg.back)drawB(m,fg.back,p,k,f);return f}
+/* back view: posed from the very same p as the side view, so the two always match */
+function drawB(m,bg,p,k,f){const q=m.back(p,f||m.build(p)),o=FIG.BACK.pose(bg,q),[b,fr]=m.bprops(o,q);bg.pb.innerHTML=b;bg.pf.innerHTML=fr;
+  if(k!=null&&bg.mus.length)FIG.roles(bg,m.roles(p),k)}
 const STAGES={};
 MOVES.forEach(m=>{
-  const sec=$('#m-'+m.id),svg=$('svg.big',sec),fg=FIG.make(svg,false),targets=m.check?[m.hold]:m.picks.map(o=>o[2]);
+  const sec=$('#m-'+m.id),svg=$('svg.big',sec),fg=FIG.make(svg,!LAYERS),targets=m.check?[m.hold]:m.picks.map(o=>o[2]);
+  const bsvg=m.back?$('svg.back',sec):null;if(bsvg)fg.back=FIG.BACK.make(bsvg,!LAYERS);
   /* frame the whole movement once, from every pick */
-  const bs=[];targets.forEach(t=>{[0,.5,1].forEach(d=>{draw(m,fg,mixP(m.rest(t),t,d));bs.push(box(fg))})});fit(svg,bs,10);
+  const bs=[],bb=[];targets.forEach(t=>{[0,.5,1].forEach(d=>{draw(m,fg,mixP(m.rest(t),t,d));bs.push(box(fg));if(bsvg)bb.push(box(fg.back))})});if(bsvg)fitPair(svg,bs,bsvg,bb,10);else fit(svg,bs,10);
   /* the picture choices */
-  if(!m.check){const minis=$$('svg.mini',sec),mb=[];minis.forEach((s,j)=>{const g=FIG.make(s,true);draw(m,g,m.picks[j][2]);mb.push(box(g))});minis.forEach(s=>fit(s,mb,6))}
+  /* moves with a back view show the choices from behind, where the difference is easiest to see */
+  if(!m.check){const minis=$$('svg.mini',sec),mb=[];minis.forEach((s,j)=>{if(m.back){const g=FIG.BACK.make(s,true);drawB(m,g,m.picks[j][2]);mb.push(box(g))}else{const g=FIG.make(s,true);draw(m,g,m.picks[j][2]);mb.push(box(g))}});if(m.back)minis.forEach(s=>{s.setAttribute('viewBox','-46 -208 92 96');s.classList.add('crop')});else minis.forEach(s=>fit(s,mb,6))}
   const S={m,sec,svg,fg,target:targets[targets.length-1],side:m.sides?'R':'one',t:reduce?.5:0,playing:!reduce,visible:false,last:0,
     lab:$('.st-lab',sec),ph:$('.phase',sec),rd:$$('.read b',sec),btn:$('.play',sec),range:$('.lyr input',sec),stops:$$('.lyr .stops button',sec),legend:$('.legend',sec)};
   STAGES[m.id]=S;
-  S.frame=tt=>{let d,i;if(tt<.1){d=0;i=0}else if(tt<.45){d=ease((tt-.1)/.35);i=1}else if(tt<.6){d=1;i=2}else if(tt<.95){d=1-ease((tt-.6)/.35);i=3}else{d=0;i=0}
+  /* comfort checks are one held position: shown as a two-picture flip (start, hold) instead of full motion */
+  S.frame=tt=>{let d,i;if(m.check){d=tt<.5?0:1;i=d?2:0}else if(tt<.1){d=0;i=0}else if(tt<.45){d=ease((tt-.1)/.35);i=1}else if(tt<.6){d=1;i=2}else if(tt<.95){d=1-ease((tt-.6)/.35);i=3}else{d=0;i=0}
     const p=mixP(m.rest(S.target),S.target,d),f=draw(m,fg,p,.25+.75*d);S.ph.textContent=m.ph[i];
     m.read.forEach((r,j)=>{const v=r[1](f,p);S.rd[j].textContent=v==null?'–':r[2]?`${(+v).toFixed(1)}`.replace(/\.0$/,'')+' '+r[2]:Math.round(v)+'\u00b0'})};
   S.loop=now=>{if(!S.playing||!S.visible){S.last=0;S.raf=0;return}if(S.last)S.t=(S.t+(now-S.last)/4200)%1;S.last=now;S.frame(S.t);S.raf=requestAnimationFrame(S.loop)};
   S.go=()=>{if(S.playing&&S.visible&&!S.raf){S.last=0;S.raf=requestAnimationFrame(S.loop)}};
   S.setPlay=p=>{S.playing=p;S.btn.innerHTML=`<svg viewBox="0 0 16 16">${p?PAUSE:PLAY}</svg>`;S.btn.setAttribute('aria-label',p?'Pause':'Play');S.go()};
   S.btn.onclick=()=>S.setPlay(!S.playing);
-  S.setLayer=v=>{const cl=x=>Math.max(0,Math.min(1,x)),st=svg.style,os=v<1?1-v*v:0,og=cl(v)*.9,omo=v<1?v:2-v,omw=v<1?v:1-.6*(v-1),ono=v<=1?1:cl(2-v)*.25;
-    [['--os',os],['--og',og],['--omo',omo],['--omw',omw],['--ob',cl(v-1)],['--ono',ono]].forEach(([k,x])=>st.setProperty(k,x.toFixed(3)));
+  if(LAYERS){
+  S.setLayer=v=>{const cl=x=>Math.max(0,Math.min(1,x)),sts=[svg,bsvg].filter(Boolean).map(e=>e.style),os=v<1?1-v*v:0,og=cl(v)*.9,omo=v<1?v:2-v,omw=v<1?v:1-.6*(v-1),ono=v<=1?1:cl(2-v)*.25;
+    [['--os',os],['--og',og],['--omo',omo],['--omw',omw],['--ob',cl(v-1)],['--ono',ono]].forEach(([k,x])=>sts.forEach(st=>st.setProperty(k,x.toFixed(3))));
     const near=Math.round(v);S.stops.forEach(b=>b.classList.toggle('on',+b.dataset.v===near));
     S.legend.innerHTML=v<.5?'Slide to see what\u2019s moving under the skin.':v<1.5?'<i class="w"></i>Working <i class="s"></i>Steadying <i class="x"></i>Stretching':'Bones are the levers. The coloured muscles pull on them.'};
   S.range.addEventListener('input',()=>S.setLayer(+S.range.value));
   let tw=0;S.stops.forEach(b=>b.addEventListener('click',()=>{const from=+S.range.value,to=+b.dataset.v,t0=performance.now();cancelAnimationFrame(tw);
     const step=now=>{const t=Math.min(1,(now-t0)/450),e=t<.5?2*t*t:1-2*(1-t)*(1-t);S.range.value=from+(to-from)*e;S.setLayer(+S.range.value);if(t<1)tw=requestAnimationFrame(step)};tw=requestAnimationFrame(step)}));
+  }
   new IntersectionObserver(es=>{S.visible=es[0].isIntersecting;S.go()}).observe(svg);
-  S.setLayer(0);S.frame(S.t);S.setPlay(S.playing);
+  if(LAYERS)S.setLayer(0);S.frame(S.t);S.setPlay(S.playing);
 });
 function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
 
@@ -660,7 +775,7 @@ $('#p-go').onclick=()=>{const out=$('#p-out');try{const r=dec($('#p-code').value
 $('#ref-body').innerHTML=TESTS.map(m=>`<tr><th scope="row" colspan="2">${esc(m.title)}</th></tr>`+m.picks.map(o=>{const f=m.build(o[2]);
   return `<tr><td>${esc(o[0])} <span class="mut">(${o[1]})</span></td><td>${m.read.map(r=>{const v=r[1](f,o[2]);return v==null?'':`${r[0]} ${r[2]?(+v).toFixed(1)+' '+r[2]:Math.round(v)+'\u00b0'}`}).filter(Boolean).join(' · ')}</td></tr>`}).join('')).join('');
 
-window.__msc={STAGES,ST,show,frame:(id,x,i,side)=>{const S=STAGES[id],m=S.m;if(i!=null)S.target=m.check?m.hold:m.picks[i][2];if(side){S.side=side;paintSection(id)}S.setPlay(false);S.frame(x)},layer:(id,v)=>{STAGES[id].range.value=v;STAGES[id].setLayer(v)}};
+window.__msc={STAGES,ST,show,frame:(id,x,i,side)=>{const S=STAGES[id],m=S.m;if(i!=null)S.target=m.check?m.hold:m.picks[i][2];if(side){S.side=side;paintSection(id)}S.setPlay(false);S.frame(x)},layer:(id,v)=>{if(!LAYERS)return;STAGES[id].range.value=v;STAGES[id].setLayer(v)}};
 })();
 
 </script>
