@@ -524,8 +524,8 @@ const cshoulder={id:'cshoulder',title:'Shoulder comfort check',check:true,sides:
   q:'Did that cause pain?',ph:['Hand on shoulder','Lifting the elbow','Hold','Lowering'],
   stills:['Hand on the opposite shoulder','Lift the elbow toward your forehead'],key:f=>f.n.E,
   rest:()=>({e:0}),hold:{e:1},
-  build(p){const H=[0,0],Sh=ad(H,58,0),ua=165+(32-165)*p.e,E=ad(Sh,37,ua),Wt=at(H,0,[9,-54]),fa=dr(E,Wt),fs=Math.max(.35,Math.min(1,ds(E,Wt)/29));
-    return fk({tau:0,hd:0,n:{...STAND,ua,fa,ha:fa,fs,hs:.55},f:{...STAND,...DOWN},an:['n',17]})},
+  build(p){const H=[0,0],Sh=ad(H,58,0),us=.9,ua=152+(58-152)*p.e,E=ad(Sh,37*us,ua),Wt=at(H,0,[7,-57]),fa=dr(E,Wt),fs=Math.max(.35,Math.min(1.1,ds(E,Wt)/29));
+    return fk({tau:0,hd:0,n:{...STAND,ua,fa,ha:fa+30,us,fs,hs:.55},f:{...STAND,...DOWN},an:['n',17]})},
   roles:()=>({'n.d':'x',lt:'x',t:'s'}),
   read:[['Elbow lift',(f)=>READ.shoulder(f,f.n)]],props:()=>['','']
 };
@@ -553,14 +553,14 @@ function pushBody(at_,al){const th=-90-al,ft=90-al,B=[0,0],A=[B[0]-FIG.rS(ft,[17
 function kneeBody(at_){const K=[0,-4.6],sh=-62,A=ad(K,49,sh),H=ad(K,49,90-at_),tau=90-at_;return {H,tau,Sh:ad(H,58,tau),th:-90-at_,sh,ft:sh-180}}
 function pushPose(p,maxL){const body=p.knee?(a,al)=>kneeBody(a):pushBody,b0=body(0,0),Wt=[b0.Sh[0]+p.hx,-3],L0=ds(b0.Sh,Wt),Lr=L0+((maxL||65.5)-L0)*p.up;
   let lo=0,hi=75;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(ds(body(m,m*p.k).Sh,Wt)<Lr)lo=m;else hi=m}
-  const a=(lo+hi)/2,b=body(a,a*p.k),[ua,fa]=ik(b.Sh,Wt,37,29,-1),arm={ua,fa,ha:90},leg={th:b.th,sh:b.sh??b.th,ft:b.ft};
+  const a=(lo+hi)/2,b=body(a,a*p.k),A=ik(b.Sh,Wt,37,29,-1),B=ik(b.Sh,Wt,37,29,1),[ua,fa]=ad(b.Sh,37,A[0])[1]<=ad(b.Sh,37,B[0])[1]?A:B,arm={ua,fa,ha:90},leg={th:b.th,sh:b.sh??b.th,ft:b.ft};
   return fk({H:b.H,tau:b.tau,hd:b.tau,n:{...leg,...arm},f:{...leg,...arm}})}
 const push={id:'push',title:'Push-up',sides:false,shadow:70,link:'cpress',
   how:'Lie face down, toes tucked, hands flat beside your chest, in line with your lower ribs. Push up so your whole body rises as one piece. If you can\u2019t, try once more from your knees.',
   q:'How did the push-up go?',
   ph:['Lying down','Pushing up','Up','Lowering'],
   rest:p=>({...p,up:0}),
-  picks:[['My hips stayed down or my back sagged',1,{up:1,hx:-6,k:.3}],
+  picks:[['My hips stayed down or my back sagged',1,{up:1,hx:-6,k:.08}],
          ['Rose in one piece from my knees',2,{up:1,hx:-6,k:1,knee:1}],
          ['Rose in one piece from my toes',3,{up:1,hx:-6,k:1}]],
   build:p=>pushPose(p),
@@ -593,7 +593,7 @@ const rotary={id:'rotary',title:'Hands-and-knees reach',sides:true,sideWord:'rea
          ['Opposite arm and leg: reached out and touched, steady',2,{m:1,x:2,wob:0}],
          ['Same-side arm and leg: reached out and touched, steady',3,{m:0,x:2,wob:0}]],
   build(p){const tau=76-8*p.wob*Math.min(1,p.x),b=quadBase(tau),M=meet(b.Sh,QH);
-    const ext={arm:{ua:82,fa:82,ha:82},leg:{th:270,sh:270,ft:90}},tk={arm:{ua:dr(b.Sh,M),fa:dr(b.Sh,M)-100,ha:dr(b.Sh,M)-100},leg:{th:dr(QH,M),sh:dr(QH,M)+130,ft:dr(QH,M)-70}};
+    const ext={arm:{ua:82,fa:82,ha:82,fs:1,hs:1},leg:{th:270,sh:270,ft:90}},tk={arm:{ua:dr(b.Sh,M),fa:dr(b.Sh,M)-66,ha:dr(b.Sh,M)-86,fs:.72,hs:.6},leg:{th:dr(QH,M),sh:dr(QH,M)+130,ft:dr(QH,M)+40}};
     const x=Math.min(p.x,p.wob?.8:2),mv=k=>x<=1?mixA(b[k],ext[k],x*(p.wob?.75:1)):mixA(ext[k],tk[k],x-1);
     const arm=mv('arm'),leg=mv('leg');
     return fk({H:QH,tau,hd:tau+10,n:{...(p.m?b.leg:leg),...arm},f:{...(p.m?leg:b.leg),...b.arm}})},
