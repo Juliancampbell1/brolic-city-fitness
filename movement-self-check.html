@@ -16,6 +16,9 @@ header{padding-block:calc(env(safe-area-inset-top,0px) + 2rem) 1rem}
 .kicker{color:var(--gold);font:600 15px Oswald,sans-serif;letter-spacing:.04em}
 h1{font:600 clamp(32px,7vw,46px)/1.05 Oswald,Impact,sans-serif;margin:.2rem 0 .7rem}
 .lead{color:var(--soft);margin:0;max-width:60ch}
+.doc{margin-top:1.1rem;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:2px solid var(--warn);background:rgba(255,138,61,.1);border-radius:12px;font-size:15px}
+.doc b{display:block;font:600 18px Oswald,sans-serif;letter-spacing:.02em;color:var(--ink);margin-bottom:2px}
+.doc svg{flex:none;margin-top:3px}
 .safe{margin-top:1rem;padding:12px 14px;border-left:3px solid var(--gold);background:var(--goldsoft);border-radius:8px;font-size:15px}
 .need{margin:.9rem 0 0;padding-left:1.2rem;color:var(--soft);font-size:15px}.need b{color:var(--ink)}
 .move{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:22px}
@@ -123,6 +126,7 @@ footer{color:var(--soft);font-size:13px;padding-block:28px calc(28px + env(safe-
   <div class="kicker">Brolic City Fitness · Intake</div>
   <h1>Movement self-check</h1>
   <p class="lead">Seven moves and three comfort checks, about five minutes. Watch each move, try it, then tap the picture closest to what you could do. It isn’t a grade. This is your starting point, and a retake shows how far training takes you.</p>
+  <div class="doc" role="note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 6c-2.2 4.6-9.2 9-9.2 9z"/></svg><span><b>Check with your doctor first</b>Talk to your doctor before you start a new exercise program, especially if you have an injury, a heart, lung or joint condition, high blood pressure, or are pregnant or recently gave birth. If you feel chest pain, dizziness or shortness of breath, stop right away and get medical help.</span></div>
   <div class="safe">Only try what feels safe, and stop if anything hurts. You can skip any move and do it with your trainer at your first session. This is a self-check for your training plan, not a medical test.</div>
   <ul class="need"><li><b>You’ll need:</b> a dowel or broomstick, a cord or band tied between two chairs, a board or a straight line on the floor, and a friend if you have one.</li><li>For moves done on each side, tap <b>Right</b> or <b>Left</b> above the picture and answer for both. The lower side counts.</li></ul>
 </div></header>
