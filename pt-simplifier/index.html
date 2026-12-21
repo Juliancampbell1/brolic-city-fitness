@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PT Simplifier motion</title>
+<title>PT Simplifier</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A personal training simplifier with motion in the Brolic City Fitness (BCF) app style: black header with a big live formula (Anatomy + Physiology + Circumstances = your exercise) whose colours match the steps below, over a light page. Three steps (muscle, equipment, equipment setup) open and close like an accordion with a progress bar, then the chosen exercise appears in a before-and-after slider that wipes between the stretched start and the contracted finish, with a play-a-rep button and rep counter. Larger-text toggle for accessibility. Also called an exercise builder, workout picker or training flow mock-up.">
+<meta name="claude:search" content="The PT Simplifier for Brolic City Fitness (BCF), which replaces the PT Simplicity Model page: black header with a big live formula (Anatomy + Physiology + Circumstances = your exercise) whose colours match the steps below, over a light page. Three steps (muscle; equipment: dumbbells, functional trainer, resistance bands, machine or bodyweight; equipment setup) open and close like an accordion with a progress bar, then the chosen exercise appears in a before-and-after slider that wipes between the stretched start and the contracted finish, with a play-a-rep button and rep counter. Larger-text toggle, muscles-targeted body map, printable card, links that open one exercise, and a simple or detailed plan table. Also called an exercise builder, workout picker or training flow mock-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -100,7 +100,7 @@ main.in{padding-block:18px 48px;padding-bottom:max(48px,env(safe-area-inset-bott
 
 /* before/after stage stays dark, like the app's black band */
 .ba{--mc:#7ccf5a;--ac:#7ccf5a;position:relative;border-radius:18px;overflow:hidden;background:#0b0b0a;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;margin-top:4px}
-.ba .ly{position:absolute;inset:0;display:grid;place-items:center;padding:38px 6px 10px}
+.ba .ly{position:absolute;inset:0;display:grid;place-items:center;padding:42px 6px 48px}
 .ba .ly svg{width:100%;height:100%;display:block}
 .ba .sta{background:radial-gradient(90% 80% at 50% 48%,color-mix(in srgb,var(--mc) 5%,#151514) 0%,#111110 72%)}
 /* the target muscle stays marked on both sides: dashed and moving while stretched, solid with a white edge when contracted */
@@ -152,6 +152,64 @@ main.in{padding-block:18px 48px;padding-bottom:max(48px,env(safe-area-inset-bott
 .rise{animation:rise .6s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* carried over from the Simplicity Model page */
+.hashnote{background:var(--tint);border-left:5px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:.9em;margin:0 0 12px}
+.hashnote[hidden],.motion[hidden],details.mt[hidden]{display:none}
+.formal{font-size:.84em;color:var(--sub);margin:-4px 0 8px}.formal b{font-weight:600;color:var(--ink)}
+.motion{font-size:.9em;margin:0 0 12px}.motion b{display:block;font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+details.mt{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+details.mt summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;min-height:56px;cursor:pointer;list-style:none;font:700 1.06em "Space Grotesk"}
+details.mt summary::-webkit-details-marker{display:none}
+details.mt summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);margin:-4px 4px 0 auto}
+details.mt[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.mtthumb{background:#111110;border-radius:8px;padding:2px 4px;line-height:0}.mtthumb .bcfmap{width:64px;height:auto}
+details.mt[open] .mtthumb{display:none}
+.mtbody{padding:0 12px 12px}
+#mtmap{background:#111110;border-radius:12px;padding:8px}#mtmap .bcfmap{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+.bcfkeys{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:.84em;color:var(--sub);margin-top:10px}
+.bcfkey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}.bcfkey b{color:var(--ink);font-weight:600}
+.bcfkey.w i{background:#FF8A3D}.bcfkey.s i{border:1.5px dashed #8a8a8a}.bcfkey.n i{background:#8f8b80}.bcfkey.r i{background:rgba(74,163,240,.35);border:1px solid rgba(74,163,240,.7)}
+.printbtn{margin-top:12px;min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;font-weight:600;font-size:.94em;display:inline-flex;align-items:center;gap:8px}
+.printhead,.printfoot{display:none}
+/* plan table: simple or detailed */
+.plan{margin-top:26px}
+.plan h2{font:700 clamp(22px,5.6vw,28px)/1.15 "Space Grotesk";margin:0 0 6px}
+.plan .seg{margin-top:4px}
+.count{font-size:.88em;color:var(--sub);margin:0 0 10px}.count b{color:var(--ink)}
+.prow{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:8px;box-shadow:0 1px 2px #0000000d;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.prow div{font-size:.9em}.prow div small{display:block;color:var(--sub);font-size:.86em}
+.prow .w{grid-column:1/-1}
+.prow em{display:block;font:600 11px Inter;font-style:normal;letter-spacing:.08em;text-transform:uppercase}
+.prow em.a{color:var(--ana)}.prow em.p{color:var(--phy)}.prow em.c{color:var(--cir)}
+.plan .x{display:none}.plan.complex .x{display:block}
+.pnotes{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:4px}
+.plan.complex .pnotes{display:grid}
+.pnotes div{background:var(--card);border-radius:12px;padding:10px 12px;font-size:.88em}.pnotes b{display:block;font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.foot{font-size:.8em;color:var(--sub);margin-top:10px}
+@page{size:letter;margin:.45in}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+  body{background:#fff}
+  .band,.lede,.steps,.why,.plan,.res .seg,.row,.hd,.tg,.repc,.hashnote,.skip,.printbtn,.mtthumb,.note:empty{display:none!important}
+  main.in{max-width:none;padding:0}
+  .res{opacity:1!important;box-shadow:none;border:1.5px solid #bbb;padding:12px 14px;margin:0}
+  .printhead{display:block;font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:#555;margin-bottom:6px}
+  .printfoot{display:block;font-size:10px;color:#555;margin-top:8px;word-break:break-all}
+  .ba{aspect-ratio:auto!important;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff;border-radius:0;overflow:visible;break-inside:avoid}
+  .ba .ly{position:relative;inset:auto;height:2.5in;padding:22px 4px 4px;clip-path:none!important;background:#fff!important;border:1px solid #ddd;border-radius:10px}
+  .ba .sta::before,.ba .fin::before{position:absolute;top:4px;left:8px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:#333}
+  .ba .sta::before{content:"1 · Start: stretched"}.ba .fin::before{content:"2 · Finish: contracted"}
+  .ba path.wk{filter:none!important}
+  details.mt{break-inside:avoid;border:0}details.mt summary{min-height:0;padding:4px 0;font-size:15px}details.mt summary::after{display:none}
+  #mtmap{max-width:3in;background:#fff;border:1px solid #ddd}
+  /* light drawings with dark outlines, so a printout uses little ink */
+  .res svg [fill="#34322d"],.res svg [fill="#2a2924"],.res svg [fill="#24231f"],.res svg [fill="#3a3833"],.res svg [fill="#2c2c2c"]{fill:#fbfaf6}
+  .res svg [fill="#111829"],.res svg [fill="#2b3550"],.res svg [fill="#3a4258"]{fill:#e8ecf4}
+  .res svg [stroke="#ece6d6"]{stroke:#1d1d1b}.res svg [stroke="#171715"]{stroke:#fff}
+  .res svg text[fill="#ece6d6"],.res svg text[fill="#b8b3a6"]{fill:#333}.res svg text[fill="#d4a72c"]{fill:#7a5a00}
+  .res svg [fill="#ece6d6"]:not(text){fill:#1d1d1b}
+}
 </style>
 </head>
 <body>
@@ -176,6 +234,7 @@ main.in{padding-block:18px 48px;padding-bottom:max(48px,env(safe-area-inset-bott
 
 <main class="in">
   <p class="lede rise" style="animation-delay:.16s">Pick a muscle, then the EQ and its setup. Drag the line on the picture to go from the stretched start to the contracted finish.</p>
+  <p class="hashnote" id="hashnote" role="status" hidden></p>
 
   <div class="steps rise" id="steps" style="animation-delay:.2s">
     <div class="st open" data-s="m"><button class="sh" aria-expanded="true" aria-controls="b1"><i>1</i><span class="nm"><small>Anatomy</small><b>Muscle</b></span><span class="val"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="sb" id="b1"><div><div class="chips" id="cm"></div></div></div></div>
@@ -184,10 +243,13 @@ main.in{padding-block:18px 48px;padding-bottom:max(48px,env(safe-area-inset-bott
   </div>
 
   <section class="res rise" id="res" style="animation-delay:.26s" aria-label="Your exercise">
+    <div class="printhead">Brolic City Fitness · PT Simplifier card</div>
     <div class="ptags" id="tags"></div>
-    <div class="seg" role="group" aria-label="What to show"><span class="thumb" aria-hidden="true"></span><button data-v="act" aria-pressed="false">The action</button><button data-v="ex" aria-pressed="true">The exercise</button></div>
+    <div class="formal" id="formal"></div>
+    <div class="seg" role="group" aria-label="What to show" id="vseg"><span class="thumb" aria-hidden="true"></span><button data-v="act" aria-pressed="false">The action</button><button data-v="ex" aria-pressed="true">The exercise</button></div>
     <div class="exn" id="exn" aria-live="polite">Pick a muscle to start</div>
-    <div class="setup" id="setup" hidden><span class="lbl">Circumstances · EQ + EQ setup</span><span id="sut"></span></div>
+    <div class="setup" id="setup" hidden><span class="lbl">Circumstances · <span id="eqt">EQ</span></span><span id="sut"></span></div>
+    <p class="motion" id="motion" hidden><b>The motion</b><span id="mott"></span></p>
     <div class="ba" id="ba" style="--p:50%;aspect-ratio:308/276">
       <div class="ly sta" id="la"><div class="wait">Loading drawings…</div></div>
       <div class="ly fin" id="lb"></div>
@@ -202,86 +264,124 @@ main.in{padding-block:18px 48px;padding-bottom:max(48px,env(safe-area-inset-bott
       <button class="gl" id="gl" aria-pressed="false">Glow</button>
     </div>
     <p class="note" id="note"></p>
+    <details class="mt" id="mt" hidden><summary><span>Muscles targeted</span><span class="mtthumb" id="mtthumb"></span></summary><div class="mtbody"><div id="mtmap"></div><div class="bcfkeys" id="mtkey"></div></div></details>
+    <button type="button" class="printbtn" id="printbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print this card</button>
+    <div class="printfoot" id="printfoot"></div>
   </section>
 
   <div class="why rise" style="animation-delay:.32s">
     <div><b>Why the accordion</b>Each step only opens when it's needed, and your choices stay on the closed steps, so a client sees the whole build in one glance. The bar up top shows how far along you are.</div>
     <div><b>Why before/after</b>Start and finish live in the same spot. Dragging the line shows exactly what changes, and Play a rep slows the way back down, like a real rep. The target muscle keeps its own colour and stays marked on both sides: a moving dashed outline while it's stretched, solid when it's contracted. The readout on the picture says whether the target is stretched or contracted as you drag. Its partner shows in its own colour on the stretched side.</div>
   </div>
+
+  <section class="plan" id="plan" aria-labelledby="planh">
+    <h2 id="planh">Same plan, as simple or as detailed as you want</h2>
+    <p class="lede">A client's plan at its core is just muscle, action and day. Flip the switch to layer in everything else.</p>
+    <div class="seg" role="group" aria-label="How much detail" id="pseg"><span class="thumb" aria-hidden="true"></span><button data-m="simple" aria-pressed="true">Simple</button><button data-m="complex" aria-pressed="false">Detailed</button></div>
+    <p class="count" id="count"></p>
+    <div id="tb"></div>
+    <div class="pnotes"><div><b>Mon · Pull</b>EQ + function</div><div><b>Tue · Push</b>EQ</div><div><b>Wed · Legs + acc</b>Posture</div><div><b>Every week</b>Mobility, flexibility, cardio and learning progress</div></div>
+    <p class="foot">Example plan, not a real client. Detailed values show the layers. Effort is rated 1 to 10, about 10% per point.</p>
+  </section>
 </main>
+<script src="../bodymap.js"></script>
 
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TN='Muscle',DATA=null,m=null,eq=null,su=null,view='ex';
+let TN='Muscle',DATA=null,m=null,eq=null,k=null,view='ex';
 const MC={biceps:'#4f8fe8',triceps:'#e2609e',chest:'#f2c14e',back:'#2bb3a3',ham:'#9a7ce6',quad:'#ef6f6c',calf:'#3fc0e0',tib:'#e98ad6'};
-const KEY=Object.fromEntries(Object.entries(MC).map(([k,v])=>[v,k]));
+const KEY=Object.fromEntries(Object.entries(MC).map(([a,v])=>[v,a]));
+const MAP=window.BCFMap||null;
 /* solid muscle fill = working, faded fill = relaxed; the green 'Working' label takes the working muscle's colour */
 function paint(ly,fb){let wc=null;ly.querySelectorAll('path[fill]').forEach(p=>{const f=(p.getAttribute('fill')||'').toLowerCase();if(!KEY[f])return;if(f===fb)p.classList.add('tgt');if(p.hasAttribute('fill-opacity'))p.classList.add('rx');else{p.classList.add('wk');p.style.setProperty('--wc',f);wc=wc||f}});
   const c=wc||fb;if(c)ly.querySelectorAll('[fill="#7ccf5a"],[stroke="#7ccf5a"]').forEach(e=>{if(e.getAttribute('fill')==='#7ccf5a')e.setAttribute('fill',c);if(e.getAttribute('stroke')==='#7ccf5a')e.setAttribute('stroke',c)});return wc}
-const EQ=[['db','Dumbbells'],['ft','Functional trainer']];
-const SU=[['top','Top pulley'],['mid','Middle pulley'],['low','Bottom pulley']];
+const EQ=[['db','Dumbbells'],['ft','Functional trainer'],['band','Resistance bands'],['mach','Machine'],['bw','Bodyweight']];
+const EQN=Object.fromEntries(EQ);
+const POS={top:'top',mid:'mid',low:'low',btop:'top',bmid:'mid',blow:'low',btr:'top',goblet:'low'};
 const ST={m:$('[data-s=m]'),eq:$('[data-s=eq]'),su:$('[data-s=su]')};
+const keysFor=(a,e)=>a&&e?Object.keys(DATA.D[a].ex).filter(b=>DATA.D[a].ex[b].eq===e):[];
+/* keep the same spot (top, middle, bottom) when switching muscle or EQ */
+function pick(a,e,pref){const ks=keysFor(a,e);if(!ks.length)return null;if(ks.length===1)return ks[0];if(ks.includes(pref))return pref;const p=POS[pref];return p&&ks.find(b=>POS[b]===p)||null}
+const cur=()=>m&&k?DATA.D[m].ex[k]:null;
 
 /* larger text */
 const aa=$('#aa');
-function setBig(on){document.documentElement.classList.toggle('big',on);aa.setAttribute('aria-pressed',on);try{localStorage.setItem('pts-big',on?'1':'0')}catch(e){}requestAnimationFrame(thumb)}
+function setBig(on){document.documentElement.classList.toggle('big',on);aa.setAttribute('aria-pressed',on);try{localStorage.setItem('pts-big',on?'1':'0')}catch(e){}requestAnimationFrame(thumbs)}
 try{if(localStorage.getItem('pts-big')==='1')setBig(true)}catch(e){}
 aa.addEventListener('click',()=>setBig(aa.getAttribute('aria-pressed')!=='true'));
 
-function openStep(k){Object.entries(ST).forEach(([n,el])=>{const o=n===k;el.classList.toggle('open',o);el.querySelector('.sh').setAttribute('aria-expanded',o)})}
+function openStep(n){Object.entries(ST).forEach(([x,el])=>{const o=x===n;el.classList.toggle('open',o);el.querySelector('.sh').setAttribute('aria-expanded',o)})}
 function progress(){
-  const n=(m?1:0)+(eq?1:0)+(su?1:0);
+  const n=(m?1:0)+(eq?1:0)+(k?1:0);
   $$('.prog i').forEach((b,i)=>b.classList.toggle('done',i<n));
   $('#progl').textContent=n>=3?'Built: all 3 steps done':`Step ${n+1} of 3`;
-  ST.m.classList.toggle('done',!!m);ST.eq.classList.toggle('done',!!eq);ST.su.classList.toggle('done',!!su);
-  ST.m.querySelector('.sh i').textContent=m?'✓':'1';ST.eq.querySelector('.sh i').textContent=eq?'✓':'2';ST.su.querySelector('.sh i').textContent=su?'✓':'3';
+  ST.m.classList.toggle('done',!!m);ST.eq.classList.toggle('done',!!eq);ST.su.classList.toggle('done',!!k);
+  ST.m.querySelector('.sh i').textContent=m?'✓':'1';ST.eq.querySelector('.sh i').textContent=eq?'✓':'2';ST.su.querySelector('.sh i').textContent=k?'✓':'3';
 }
 function label(){
   ST.m.querySelector('.sh .val').textContent=m?DATA.D[m].label:'';
-  ST.eq.querySelector('.sh .val').textContent=eq?EQ.find(e=>e[0]===eq)[1]:'';
-  ST.su.querySelector('.sh .val').textContent=su?(su==='db'?'Standing':SU.find(e=>e[0]===su)[1]):'';
+  ST.eq.querySelector('.sh .val').textContent=eq?EQN[eq]:'';
+  ST.su.querySelector('.sh .val').textContent=cur()?cur().chip:'';
   ST.eq.classList.toggle('locked',!m);ST.su.classList.toggle('locked',!eq);
   progress();
 }
 function chips(){
   const D=DATA.D;
-  $('#cm').innerHTML=Object.keys(D).map(k=>`<button class="chip${k===m?' on':''}" data-v="${k}" aria-pressed="${k===m}"><span class="dot" style="background:${MC[k]||'#7ccf5a'}"></span>${esc(D[k].label)}</button>`).join('');
-  $('#ce').innerHTML=EQ.map(([k,n])=>{const ok=m&&(k==='db'?!!D[m].ex.db:SU.some(([s])=>D[m].ex[s]));return`<button class="chip${k===eq?' on':''}" data-v="${k}" aria-pressed="${k===eq}"${ok?'':' disabled'}>${n}</button>`}).join('');
-  $('#cs').innerHTML=eq==='db'?`<button class="chip on" data-v="db" aria-pressed="true">Standing / as shown</button>`:SU.map(([k,n])=>{const ok=m&&!!D[m].ex[k];return`<button class="chip${k===su?' on':''}" data-v="${k}" aria-pressed="${k===su}"${ok?'':' disabled'}>${n}</button>`}).join('');
+  $('#cm').innerHTML=Object.keys(D).map(a=>`<button class="chip${a===m?' on':''}" data-v="${a}" aria-pressed="${a===m}"><span class="dot" style="background:${MC[a]||'#7ccf5a'}"></span>${esc(D[a].label)}</button>`).join('');
+  $('#ce').innerHTML=EQ.map(([e,n])=>{const ok=keysFor(m,e).length;return`<button class="chip${e===eq?' on':''}" data-v="${e}" aria-pressed="${e===eq}"${ok?'':' disabled'}>${n}</button>`}).join('');
+  $('#cs').innerHTML=keysFor(m,eq).map(b=>`<button class="chip${b===k?' on':''}" data-v="${b}" aria-pressed="${b===k}">${esc(D[m].ex[b].chip)}</button>`).join('');
 }
+function update(){chips();label();show();toHash()}
 $('#cm').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;m=b.dataset.v;
-  if(eq==='ft'&&!SU.some(([s])=>DATA.D[m].ex[s]))eq=null;
-  if(eq==='db'){su='db'}else if(su&&!DATA.D[m].ex[su])su=null;
-  chips();label();show();openStep(eq?(su?null:'su'):'eq')});
-$('#ce').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;eq=b.dataset.v;
-  if(eq==='db'){su='db';chips();label();show();openStep(null)}else{if(su==='db'||(su&&!DATA.D[m].ex[su]))su=null;chips();label();show();openStep('su')}});
-$('#cs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;su=b.dataset.v;chips();label();show();openStep(null)});
-Object.entries(ST).forEach(([k,el])=>el.querySelector('.sh').addEventListener('click',()=>{if(el.classList.contains('locked'))return;openStep(el.classList.contains('open')?null:k)}));
+  if(eq&&!keysFor(m,eq).length){eq=null;k=null}else k=eq?pick(m,eq,k):null;
+  update();openStep(eq?(k?null:'su'):'eq')});
+$('#ce').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;eq=b.dataset.v;k=pick(m,eq,k);update();openStep(k?null:'su')});
+$('#cs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;k=b.dataset.v;update();openStep(null)});
+Object.entries(ST).forEach(([n,el])=>el.querySelector('.sh').addEventListener('click',()=>{if(el.classList.contains('locked'))return;openStep(el.classList.contains('open')?null:n)}));
 
-/* segmented control with sliding thumb */
-function thumb(){const on=$('.seg button[aria-pressed=true]'),t=$('.seg .thumb');if(!on)return;t.style.left=on.offsetLeft+'px';t.style.width=on.offsetWidth+'px'}
-$$('.seg button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;$('.seg').classList.toggle('act',view==='act');$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));thumb();show()}));
-addEventListener('resize',thumb);document.fonts&&document.fonts.ready.then(thumb);thumb();
+/* segmented controls with a sliding thumb */
+function thumbs(){$$('.seg').forEach(g=>{const on=g.querySelector('button[aria-pressed=true]'),t=g.querySelector('.thumb');if(!on||!t)return;t.style.left=on.offsetLeft+'px';t.style.width=on.offsetWidth+'px'})}
+function segPick(g,b){g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));thumbs()}
+$$('#vseg button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;$('#vseg').classList.toggle('act',view==='act');segPick($('#vseg'),b);show()}));
+addEventListener('resize',thumbs);document.fonts&&document.fonts.ready.then(thumbs);thumbs();
+
+/* links like #low-cable-curl open that exercise; old and hand-typed links still find it */
+const bySlug={};
+function toHash(){if(!cur())return;$('#hashnote').hidden=true;try{history.replaceState(null,'','#'+cur().slug)}catch(e){}}
+function fromHash(){
+  const raw=(location.hash||'').slice(1),note=$('#hashnote');note.hidden=true;if(!raw)return false;
+  const sl=MAP?MAP.norm(raw):decodeURIComponent(raw).trim().toLowerCase();let r=bySlug[sl];
+  if(!r){const c=MAP&&MAP.closest(sl);r=c&&bySlug[c];note.hidden=false;note.textContent=r?'That link didn\u2019t match an exercise exactly, so this is the closest one.':'That link didn\u2019t match an exercise. Pick one below.';if(!r)return false}
+  [m,k]=r;eq=DATA.D[m].ex[k].eq;return true}
+addEventListener('hashchange',()=>{if(cur()&&location.hash==='#'+cur().slug)return;if(fromHash()){chips();label();show();openStep(null)}});
 
 /* header formula fills in as choices are made */
 const prevH={};
 function hdr(){
-  if(!DATA)return;const D=DATA.D;
-  const ex=m&&su?D[m].ex[su].name:'';const h4=$('#hv4');h4.textContent='= '+(ex||'your exercise');
+  const ex=cur()?cur().name:'';const h4=$('#hv4');h4.textContent='= '+(ex||'your exercise');
   if(ex&&ex!==prevH.ex){h4.classList.remove('fresh');void h4.offsetWidth;h4.classList.add('fresh')}prevH.ex=ex;
 }
 let lastName='';
 function setName(t){const el=$('#exn');el.textContent=t;if(t!==lastName&&lastName){el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}lastName=t}
+function muscles(){
+  const mt=$('#mt'),ex=cur(),set=MAP&&ex&&view==='ex'&&MAP.forSlug(ex.slug);
+  if(!set){mt.hidden=true;return}
+  mt.hidden=false;$('#mtthumb').innerHTML=MAP.svg(set,{thumb:true,label:'Muscles targeted, small'});
+  $('#mtmap').innerHTML=MAP.svg(set);$('#mtkey').innerHTML=MAP.legend(set);
+}
 function show(){
   if(!DATA)return;const D=DATA.D;hdr();
-  $('#tags').innerHTML=m?`<span class="pt a">${esc(D[m].label)}</span><span class="pt p">${esc(DATA.phy[m])}</span>`:'';
-  let pair=null;
-  if(view==='act'&&m){pair=DATA.act[m];setName(`${D[m].label}: ${DATA.phy[m].toLowerCase()}`);$('#setup').hidden=true;$('#note').textContent='The muscle on its own: stretched, then contracted.'}
-  else if(m&&su){const ex=D[m].ex[su];pair=DATA.rv[m+'-'+su];setName(ex.name);$('#sut').textContent=ex.setup;$('#setup').hidden=false;$('#note').textContent=ex.note}
-  else if(m){pair=DATA.act[m];setName(`${D[m].label}: ${DATA.phy[m].toLowerCase()}`);$('#setup').hidden=true;$('#note').textContent='Pick the EQ and its setup to see the exercise.'}
+  $('#tags').innerHTML=m?`<span class="pt a">${esc(D[m].label)}</span><span class="pt p">${esc(DATA.cue[m])}</span>`:'';
+  $('#formal').innerHTML=m?`Formal: <b>${esc(DATA.formal[m])}</b>`:'';
+  let pair=null,mot='';const ex=cur();
+  if(view==='act'&&m||m&&!ex){pair=DATA.act[m];setName(`${D[m].label}: ${DATA.cue[m].toLowerCase()}`);$('#setup').hidden=true;mot=DATA.amot[m]||'';
+    $('#note').textContent=view==='act'?'The muscle on its own: stretched, then contracted.':'Pick the EQ and its setup to see the exercise.'}
+  else if(ex){pair=DATA.rv[m+'-'+k];setName(ex.name);$('#eqt').textContent=EQN[ex.eq];$('#sut').textContent=ex.setup;$('#setup').hidden=false;$('#note').textContent=ex.note;mot=ex.motion||''}
+  $('#mott').textContent=mot;$('#motion').hidden=!mot;
+  muscles();
   $('#res').classList.toggle('ready',!!pair);
   if(!pair){$('#la').innerHTML='';$('#lb').innerHTML='';return}
   const mc=MC[m]||'#7ccf5a';$('#ba').style.setProperty('--mc',mc);
@@ -293,26 +393,26 @@ function show(){
   $('#key').innerHTML=`<span class="kt"><i style="background:${mc}"></i><b>Target: ${esc(tn)}</b></span><span style="color:${mc}"><i class="dash"></i><span style="color:var(--sub)">Dashed outline: ${esc(tn.toLowerCase())} stretched</span></span><span><i style="background:${mc};outline:2px solid #fff;outline-offset:-2px;box-shadow:0 0 0 1px #0003"></i>Solid: ${esc(tn.toLowerCase())} contracted</span>`+(work[0]&&work[0]!==mc?`<span><i style="background:${work[0]}"></i>${esc(nm(work[0]))}, its partner, works on the stretched side</span>`:'')+`<span><i class="rl"></i>Faded: relaxed</span>`;
   setP(P);
   const vb=(/viewBox="([^"]+)"/.exec(pair[0])||[,'0 0 308 236'])[1].split(/\s+/).map(Number);
-  $('#ba').style.aspectRatio=`${vb[2]}/${vb[3]+44}`;
-  ['#la svg','#lb svg'].forEach(s=>{const v=$(s);if(v){v.removeAttribute('style');v.setAttribute('preserveAspectRatio','xMidYMid meet')}});
+  $('#ba').style.aspectRatio=`${vb[2]}/${vb[3]+Math.round(vb[2]*.3)}`;
+  /* the start and finish pictures share one frame so the body stays put under the slider */
+  ['#la svg','#lb svg'].forEach(s=>{const v=$(s);if(v){v.removeAttribute('style');v.setAttribute('viewBox',vb.join(' '));v.setAttribute('preserveAspectRatio','xMidYMid meet')}});
   ba.classList.remove('flash');void ba.offsetWidth;ba.classList.add('flash');
 }
 
 /* before/after */
-const ba=$('#ba'),hd=$('#hd'),repc=$('#repc');let P=50,drag=false,playing=false,anim=0;
+const ba=$('#ba'),hd=$('#hd');let P=50,drag=false,playing=false,anim=0;
 const tgs=$('#tgs'),tgf=$('#tgf');
 const gl=$('#gl');function setGlow(on){ba.classList.toggle('glow',on);gl.setAttribute('aria-pressed',on);try{localStorage.setItem('pts-glow',on?'1':'0')}catch(e){}}
 try{if(localStorage.getItem('pts-glow')==='1')setGlow(true)}catch(e){}
 gl.addEventListener('click',()=>setGlow(gl.getAttribute('aria-pressed')!=='true'));
-let lastC=50;
-function setP(v){P=Math.max(0,Math.min(100,v));{const c=100-P,t=TN;let txt=c>50?`${t}: contracted`:`${t}: stretched`;$('#stt').textContent=txt;$('#sti').classList.toggle('full',c>50);lastC=c}ba.style.setProperty('--p',P+'%');const c=Math.round(100-P);hd.setAttribute('aria-valuenow',c);hd.setAttribute('aria-valuetext',c<10?`${TN} stretched`:c>90?`${TN} contracted`:`${TN} ${c}% contracted`);tgs.style.opacity=P<22?0:1;tgf.style.opacity=P>78?0:1}
+function setP(v){P=Math.max(0,Math.min(100,v));{const c=100-P,t=TN;$('#stt').textContent=c>50?`${t}: contracted`:`${t}: stretched`;$('#sti').classList.toggle('full',c>50)}ba.style.setProperty('--p',P+'%');const c=Math.round(100-P);hd.setAttribute('aria-valuenow',c);hd.setAttribute('aria-valuetext',c<10?`${TN} stretched`:c>90?`${TN} contracted`:`${TN} ${c}% contracted`);tgs.style.opacity=P<22?0:1;tgf.style.opacity=P>78?0:1}
 const fromEv=e=>{const b=ba.getBoundingClientRect();setP((e.clientX-b.left)/b.width*100)};
 ba.addEventListener('pointerdown',e=>{stopRep();drag=true;ba.classList.add('drag');ba.setPointerCapture(e.pointerId);fromEv(e)});
 ba.addEventListener('pointermove',e=>{if(drag)fromEv(e)});
 ['pointerup','pointercancel'].forEach(t=>ba.addEventListener(t,()=>{drag=false;ba.classList.remove('drag')}));
-hd.addEventListener('keydown',e=>{const k={ArrowLeft:-5,ArrowRight:5,Home:-100,End:100}[e.key];if(k){stopRep();setP(P+k);e.preventDefault()}});
+hd.addEventListener('keydown',e=>{const d={ArrowLeft:-5,ArrowRight:5,Home:-100,End:100}[e.key];if(d){stopRep();setP(P+d);e.preventDefault()}});
 function tween(to,ms){return new Promise(r=>{if(reduce){setP(to);return r()}const from=P,t0=performance.now(),id=++anim;
-  const st=n=>{if(id!==anim)return r();const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;setP(from+(to-from)*e);k<1?requestAnimationFrame(st):r()};requestAnimationFrame(st)})}
+  const st=n=>{if(id!==anim)return r();const q=Math.min(1,(n-t0)/ms),e=q<.5?2*q*q:1-(-2*q+2)**2/2;setP(from+(to-from)*e);q<1?requestAnimationFrame(st):r()};requestAnimationFrame(st)})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rep=$('#rep');
 function repUI(on){rep.setAttribute('aria-pressed',on);$('#rept').textContent=on?'Stop':'Play a rep';$('#repi').setAttribute('d',on?'M7 6h4v12H7zM13 6h4v12h-4z':'M7 5l12 7-12 7z')}
@@ -323,7 +423,25 @@ rep.addEventListener('click',async()=>{if(playing){stopRep();return}playing=true
   if(playing){$('#rept').textContent='Set done';await wait(900);stopRep()}});
 $$('[data-p]').forEach(b=>b.addEventListener('click',()=>{stopRep();tween(+b.dataset.p,450)}));
 
-fetch('pt-data.json').then(r=>r.json()).then(d=>{DATA=d;m='biceps';chips();label();show();openStep('eq')}).catch(()=>{$('#la').innerHTML='<div class="wait">Drawings could not load.</div>'});
+/* printable card: start and finish side by side, muscles map open, link back to this exercise */
+let mtWas=null;
+addEventListener('beforeprint',()=>{const mt=$('#mt');mtWas=mt.open;mt.open=true;$('#printfoot').textContent='See it move: '+location.href.split('#')[0]+(cur()?'#'+cur().slug:'')});
+addEventListener('afterprint',()=>{if(mtWas!==null)$('#mt').open=mtWas});
+$('#printbtn').addEventListener('click',()=>window.print());
+
+/* plan table: simple shows the core, detailed layers in the rest (example plan, not a real client) */
+const R=[["Biceps","Curl the arm|Flex the elbow","Pull","Functional trainer","Pulley bottom · standing · elbows at sides","10","3","—","8","Mon","Grip"],["Back","Squeeze the blades together|Adduct the shoulder blades and retract the scapula","Pull","Suspension trainer","Standing lean, arms out front","10","3","—","8","Mon","Flexibility"],["Chest","Squeeze the arms in|Adduct the arms to the midline","Push","Dumbbells","Lying face up on a bench · arms wide","10","3","—","8","Tue","Mobility"],["Triceps","Straighten the arm|Extend the elbow","Push","Resistance band","Standing · elbows by your ears","12","3","—","7","Tue","Lock out, full range of motion"],["Abdominals","Curl the spine|Flex the spine","Core","Bodyweight","Lying face up · knees bent","—","3","30","7","Tue","Posture"],["Lower back","Arch the spine|Extend the spine","Core","Bodyweight","Lying face down","—","3","20","6","Thu","Posture"],["Hamstrings","Curl the leg|Flex the knee","Legs","Machine","Leg curl machine · lying face down","10","3","—","8","Wed","Learning progress"],["Quadriceps","Straighten the leg|Extend the knee","Legs","Functional trainer","Pulleys bottom · goblet squat","10","3","—","8","Wed","Cardio after"],["Calves","Point the toes|Plantar flex the ankle","Legs","Dumbbells","In your hands · step edge","15","3","—","8","Wed","Balance"],["Tibialis","Pull the toes toward the knees|Dorsiflex the ankle","Legs","Bodyweight","Leaning back on a wall","15","2","—","7","Wed","Learning progress"]];
+const HD=[['Muscle','a'],['Action','p'],['Group','p'],['EQ','c'],['EQ setup','c'],['Reps','c'],['Sets','c'],['Seconds','c'],['Effort (1–10)','c'],['Day','c'],['Consideration','c']];
+const X=[2,3,4,5,6,7,8,10],WIDE=[0,1,4,10];
+$('#tb').innerHTML=R.map(r=>'<div class="prow">'+r.map((v,i)=>{const c=i===1?v.split('|'):null;return`<div class="${X.includes(i)?'x ':''}${WIDE.includes(i)?'w':''}"><em class="${HD[i][1]}">${HD[i][0]}</em>${c?esc(c[0])+'<small>'+esc(c[1])+'</small>':esc(v)}</div>`}).join('')+'</div>').join('');
+function setPlan(md){$('#plan').classList.toggle('complex',md==='complex');segPick($('#pseg'),$(`#pseg [data-m=${md}]`));
+  $('#count').innerHTML=md==='complex'?'Same plan, <b>11 fields</b> per exercise, plus day considerations.':'A client\u2019s plan at its core: <b>3 fields</b> per exercise.'}
+$$('#pseg button').forEach(b=>b.addEventListener('click',()=>setPlan(b.dataset.m)));setPlan('simple');
+
+fetch('pt-data.json').then(r=>r.json()).then(d=>{DATA=d;
+  for(const a in d.D)for(const b in d.D[a].ex)bySlug[d.D[a].ex[b].slug]=[a,b];
+  if(fromHash()){chips();label();show();openStep(null)}else{m='biceps';chips();label();show();openStep('eq')}
+}).catch(()=>{$('#la').innerHTML='<div class="wait">Drawings could not load.</div>'});
 }
 </script>
 </body>

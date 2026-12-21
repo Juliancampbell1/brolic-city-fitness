@@ -1,5 +1,5 @@
 /* Brolic City Fitness · Muscles targeted body map
-   Shared by simplicity.html (full map) and index.html (thumbnail on the patron page).
+   Shared by pt-simplifier/ (full map) and index.html (thumbnail on the patron page).
    Colours follow the Simplicity Model roles: working green, secondary dashed, neutral grey, relaxed orange. */
 (function () {
   // Left half of the figure (viewer's left). The right half is mirrored at x = 50.
@@ -155,11 +155,11 @@
     return ALIAS[slug] || slug;
   }
   function forSlug(slug) { return SETS[SLUGS[norm(slug)]] || null; }
-  // slug from any Simplicity Model link: query strings and a missing .html are fine
+  // slug from any PT Simplifier link (or an old Simplicity Model link): query strings and a missing .html are fine
   function slugFromUrl(u) {
     try {
       var url = new URL(u, location.href);
-      if (!/\/simplicity(\.html)?\/?$/i.test(url.pathname)) return null;
+      if (!/\/(simplicity(\.html)?|pt-simplifier(\/(index\.html)?)?)\/?$/i.test(url.pathname)) return null;
       var h = norm(url.hash.slice(1));
       return SLUGS[h] ? h : null;
     } catch (e) { return null; }

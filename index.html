@@ -92,6 +92,7 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .btn{min-height:54px;border-radius:27px;border:0;background:var(--orange);color:var(--blue);font-weight:700;font-size:18px;padding:0 22px;width:100%}
 .btn.ghost{background:transparent;border:2px solid var(--blue);color:var(--blue)}
 .btn.small{min-height:44px;font-size:15px;width:auto;padding:0 16px}
+.toollink{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;min-height:44px;padding:0 16px;border-radius:22px;background:#ffffff1f;color:#fff;font-weight:600;font-size:15px;text-decoration:none}
 .btn:disabled{opacity:.55;cursor:default}
 .err{color:var(--danger);font-size:14px;font-weight:600;min-height:1em}
 
@@ -409,7 +410,7 @@ const calNavHtml = () => `<div class="calnav">
 const segHtml = view => `<div class="seg" role="group" aria-label="View"><button type="button" data-view="week" aria-pressed="${view!=='month'}">Week</button><button type="button" data-view="month" aria-pressed="${view==='month'}">30 days</button></div>`;
 function groupByDate(list){ const m = {}; list.forEach(e => (m[e.date] = m[e.date] || []).push(e)); return m; }
 
-/* Simplicity Model links for the video box */
+/* PT Simplifier links for the video box (old simplicity.html links still work and still match) */
 const SIMPLICITY = [
   ['Biceps', ['dumbbell-curl','high-cable-curl','mid-cable-curl','low-cable-curl','high-band-curl','mid-band-curl','low-band-curl']],
   ['Triceps', ['dumbbell-kickback','cable-pushdown','cable-forward-extension','overhead-cable-extension','band-pushdown','high-overhead-band-extension','band-forward-extension','overhead-band-extension']],
@@ -420,7 +421,8 @@ const SIMPLICITY = [
   ['Calves', ['bodyweight-calf-raise','dumbbell-calf-raise','leg-press-calf-raise']],
   ['Tibialis', ['wall-tibialis-raise','band-tibialis-raise']]
 ];
-const simplicityUrl = slug => new URL('simplicity.html#' + slug, location.href).href;
+const simplicityUrl = slug => new URL('pt-simplifier/#' + slug, location.href).href;
+const simplicitySlug = u => (window.BCFMap && BCFMap.slugFromUrl(u || '')) || '';
 const slugLabel = s => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g,' ');
 
 /* ======================================================
@@ -804,6 +806,7 @@ function renderTrainer(){
   <header class="top"><div class="wrap">
     <div class="row" style="justify-content:space-between"><div class="row">${logoHtml()}<div><div class="hello" style="font-size:22px">Trainer</div><div class="sub">Only you see this page</div></div></div>
     <button class="btn small ghost" id="out" style="border-color:#fff;color:#fff">Forget this device</button></div>
+    <a class="toollink" href="pt-simplifier/" target="_blank" rel="noopener">PT Simplifier: build an exercise <span aria-hidden="true">›</span></a>
   </div></header>
   <main class="wrap" style="padding-bottom:40px">
     <section class="panel"><h3>Patron</h3>
@@ -1014,8 +1017,8 @@ function exerciseSheet(ex){
     </div>
     <div class="field"><label for="eNote">Note</label><input id="eNote" type="text" maxlength="300" value="${esc(ex?.note||'')}" placeholder="Anything else, like AMRAP or a superset"></div>
     <div class="field"><label for="eVid">Video link</label><input id="eVid" type="url" value="${esc(ex?.video_url||'')}" placeholder="Paste a link">
-      <select id="eVidPick" class="vidpick" aria-label="Or pick a Simplicity Model video"><option value="">Or pick from the Simplicity Model</option>
-        ${SIMPLICITY.map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(s=>`<option value="${s}" ${(ex?.video_url||'').endsWith('simplicity.html#'+s)?'selected':''}>${esc(slugLabel(s))}</option>`).join('')}</optgroup>`).join('')}
+      <select id="eVidPick" class="vidpick" aria-label="Or pick a PT Simplifier exercise"><option value="">Or pick from the PT Simplifier</option>
+        ${SIMPLICITY.map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(s=>`<option value="${s}" ${simplicitySlug(ex?.video_url)===s?'selected':''}>${esc(slugLabel(s))}</option>`).join('')}</optgroup>`).join('')}
       </select></div>
     <p class="err" id="eErr" role="alert"></p>
     <button class="btn" id="eSave">${ex ? 'Save changes' : 'Add exercise'}</button>`);
