@@ -80,6 +80,8 @@ footer{color:var(--soft);font-size:13px;padding-block:28px calc(28px + env(safe-
 .st-lab{font:600 16px Oswald,sans-serif;color:var(--ink)}
 .phase{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums;min-width:8.5em;text-align:right}
 .stage svg.big{display:block;width:100%;height:min(52vh,340px)}
+.stills figcaption{padding:0 8px 4px;line-height:1.35}.stills figcaption b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#141413;font-size:12px;margin-right:4px}
+.stills svg.big{height:auto;max-height:min(34vh,230px)}
 .views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.views figure{margin:0}.views figcaption{text-align:center;font-size:13px;color:var(--soft)}
 .read{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--soft);padding:2px 12px 0;font-variant-numeric:tabular-nums}
 .read b{display:inline-block;min-width:3.2ch;text-align:right;color:var(--ink);font-weight:600}
@@ -520,6 +522,7 @@ const reach={id:'reach',title:'Shoulder reach',sides:true,sideWord:'top hand',sh
 const cshoulder={id:'cshoulder',title:'Shoulder comfort check',check:true,sides:true,sideWord:'arm',shadow:30,links:'reach',
   how:'Put one hand on the opposite shoulder. Keeping it there, lift that elbow as high as you can toward your forehead.',
   q:'Did that cause pain?',ph:['Hand on shoulder','Lifting the elbow','Hold','Lowering'],
+  stills:['Hand on the opposite shoulder','Lift the elbow toward your forehead'],key:f=>f.n.E,
   rest:()=>({e:0}),hold:{e:1},
   build(p){const H=[0,0],Sh=ad(H,58,0),ua=165+(32-165)*p.e,E=ad(Sh,37,ua),Wt=at(H,0,[9,-54]),fa=dr(E,Wt),fs=Math.max(.35,Math.min(1,ds(E,Wt)/29));
     return fk({tau:0,hd:0,n:{...STAND,ua,fa,ha:fa,fs,hs:.55},f:{...STAND,...DOWN},an:['n',17]})},
@@ -568,6 +571,7 @@ const push={id:'push',title:'Push-up',sides:false,shadow:70,link:'cpress',
 const cpress={id:'cpress',title:'Press-up comfort check',check:true,sides:false,shadow:70,links:'push',
   how:'Lie face down with your hands under your shoulders. Press your chest up, keeping your hips on the floor, so your back arches.',
   q:'Did that cause pain?',ph:['Lying down','Pressing up','Hold','Lowering'],
+  stills:['Face down, hands under shoulders','Press the chest up, hips stay down'],key:f=>[f.N[0]+16,f.N[1]-6],
   rest:()=>({up:0,hx:4,k:0}),hold:{up:1,hx:4,k:0},
   build:p=>pushPose(p,50),
   roles:()=>({a:'x',tr:'w',e:'s'}),read:[['Back arch',(f)=>90-f.tau]],props:()=>['','']
@@ -600,6 +604,7 @@ const rotary={id:'rotary',title:'Hands-and-knees reach',sides:true,sideWord:'rea
 const crock={id:'crock',title:'Rock-back comfort check',check:true,sides:false,shadow:60,links:'rotary',
   how:'On hands and knees, rock back so your hips sit toward your heels and your chest comes down toward your thighs. Keep your hands where they are.',
   q:'Did that cause pain?',ph:['Hands and knees','Rocking back','Hold','Coming forward'],
+  stills:['Hands and knees','Sit the hips back toward the heels'],key:f=>f.H,
   rest:()=>({r:0}),hold:{r:1},
   build(p){const K=[0,-6],H=ad(K,49,-60*p.r),tau=76+8*p.r,Sh=ad(H,58,tau),Wt=[ad(QH,58,76)[0],-3],[ua,fa]=ik(Sh,Wt,37,29,-1),arm={ua,fa,ha:90},leg={th:dr(H,K),sh:270,ft:180};
     return fk({H,tau,hd:tau+30*p.r,n:{...leg,...arm},f:{...leg,...arm}})},
@@ -625,7 +630,14 @@ const ST={};MOVES.forEach(m=>ST[m.id]={pick:{},pain:null,where:'',skip:false});
 
 /* ---------- build the sections ---------- */
 let num=0;
-const stageHtml=m=>`<div class="stage">
+/* comfort checks: two still pictures, start and hold, with a one-line cue under each (no animation) */
+const stillHtml=m=>`<div class="stage">
+  <div class="st-top"><span class="st-lab">Start, then hold</span></div>
+  <div class="views stills"><figure><svg class="fig2 big" role="img" aria-label="Start: ${esc(m.stills[0])}"></svg><figcaption><b>1</b> ${esc(m.stills[0])}</figcaption></figure>
+  <figure><svg class="fig2 big hold" role="img" aria-label="Hold: ${esc(m.stills[1])}"></svg><figcaption><b>2</b> ${esc(m.stills[1])}</figcaption></figure></div>
+  <div class="read">${m.read.map(r=>`<span>${r[0]} <b>–</b></span>`).join('')}</div>
+</div>`;
+const stageHtml=m=>m.check&&m.stills?stillHtml(m):`<div class="stage">
   <div class="st-top"><span class="st-lab">Watch the full move</span><span class="phase" aria-live="off"></span></div>
   ${m.back?`<div class="views"><figure><svg class="fig2 big" role="img" aria-label="Animated side view: ${esc(m.title)}"></svg><figcaption>Side</figcaption></figure><figure><svg class="fig2 big back" role="img" aria-label="Animated back view, moving with the side view: ${esc(m.title)}"></svg><figcaption>Back</figcaption></figure></div>`
   :`<svg class="fig2 big" role="img" aria-label="Animated side view: ${esc(m.title)}"></svg>`}
@@ -669,7 +681,20 @@ function draw(m,fg,p,k){const f=m.build(p);FIG.pose(fg,f);
 function drawB(m,bg,p,k,f){const q=m.back(p,f||m.build(p)),o=FIG.BACK.pose(bg,q),[b,fr]=m.bprops(o,q);bg.pb.innerHTML=b;bg.pf.innerHTML=fr;
   if(k!=null&&bg.mus.length)FIG.roles(bg,m.roles(p),k)}
 const STAGES={};
+/* gold arrow on the hold picture: from where the key joint started to where it ends up, bowed away from the body */
+function moveArrow(m,f0,f1){const k0=m.key(f0),k1=m.key(f1),a=[k0[0]+f0.dx-f1.dx,k0[1]+f0.dy-f1.dy],b=k1,
+  mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,c=[(f1.H[0]+f1.Sh[0])/2,(f1.H[1]+f1.Sh[1])/2],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  let nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;if((mx-c[0])*nx+(my-c[1])*ny<0){nx=-nx;ny=-ny}
+  const q=[mx+nx*L*.35,my+ny*L*.35],ang=Math.atan2(b[1]-q[1],b[0]-q[0]),h=5,
+    w1=[b[0]-h*Math.cos(ang-.5),b[1]-h*Math.sin(ang-.5)],w2=[b[0]-h*Math.cos(ang+.5),b[1]-h*Math.sin(ang+.5)],r=v=>v.toFixed(1);
+  return `<path d="M${r(a[0])} ${r(a[1])} Q${r(q[0])} ${r(q[1])} ${r(b[0])} ${r(b[1])}" fill="none" stroke="#d8b04a" stroke-width="1.8" stroke-dasharray="3 2.4" stroke-linecap="round"/><circle cx="${r(a[0])}" cy="${r(a[1])}" r="2" fill="#d8b04a"/><path d="M${r(w1[0])} ${r(w1[1])} L${r(b[0])} ${r(b[1])} L${r(w2[0])} ${r(w2[1])}" fill="none" stroke="#d8b04a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`}
 MOVES.forEach(m=>{
+  if(m.check&&m.stills){const sec=$('#m-'+m.id),s0=$('svg.big',sec),s1=$('svg.hold',sec),g0=FIG.make(s0,true),g1=FIG.make(s1,true);
+    const f0=draw(m,g0,m.rest(m.hold)),f1=draw(m,g1,m.hold);
+    g1.pf.insertAdjacentHTML('beforeend',moveArrow(m,f0,f1));
+    fitPair(s0,[box(g0)],s1,[box(g1)],10);
+    const rd=$$('.read b',sec);m.read.forEach((r,j)=>{rd[j].textContent=Math.round(r[1](f1,m.hold))+'\u00b0'});
+    const noop=()=>{};STAGES[m.id]={m,sec,svg:s0,fg:g0,side:m.sides?'R':'one',target:m.hold,frame:noop,setPlay:noop,setLayer:noop,go:noop,lab:$('.st-lab',sec)};return}
   const sec=$('#m-'+m.id),svg=$('svg.big',sec),fg=FIG.make(svg,!LAYERS),targets=m.check?[m.hold]:m.picks.map(o=>o[2]);
   const bsvg=m.back?$('svg.back',sec):null;if(bsvg)fg.back=FIG.BACK.make(bsvg,!LAYERS);
   /* frame the whole movement once, from every pick */
