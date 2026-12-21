@@ -550,10 +550,18 @@ const aslr={id:'aslr',title:'Straight leg raise',sides:true,sideWord:'lifting le
 function pushBody(at_,al){const th=-90-al,ft=90-al,B=[0,0],A=[B[0]-FIG.rS(ft,[17,8])[0],B[1]-FIG.rS(ft,[17,8])[1]],K=ad(A,49,th+180),H=ad(K,49,th+180);
   const tau=90-at_;return {H,tau,Sh:ad(H,58,tau),th,ft}}
 /* knee push-up: knees on the floor, shins up behind, body straight from knee to head */
-function kneeBody(at_){const K=[0,-4.6],sh=-62,A=ad(K,49,sh),H=ad(K,49,90-at_),tau=90-at_;return {H,tau,Sh:ad(H,58,tau),th:-90-at_,sh,ft:sh-180}}
+function kneeBody(at_){const K=[0,-8.5],sh=-62,A=ad(K,49,sh),H=ad(K,49,90-at_),tau=90-at_;return {H,tau,Sh:ad(H,58,tau),th:-90-at_,sh,ft:sh-180}}
+/* Arms in the push-up family. Elbows always point back toward the feet and stay above the floor, never toward
+   the head. Lying down, the elbow points up toward the ceiling, so from the side the arm looks shorter:
+   if a full-length arm can't fit, it is shortened a little at a time (us/fs) until it does. */
+function pushArm(Sh,Wt){for(let k=1;k>=.42;k-=.04){let best=null,bs=1e9;
+    for(const s of [-1,1]){const [ua,fa]=ik(Sh,Wt,37*k,29*k,s),e=ad(Sh,37*k,ua),w=ad(e,29*k,fa);
+      if(e[1]>-3||e[0]>Sh[0]+2||ds(w,Wt)>1.5)continue;const sc=e[0]+e[1];if(sc<bs){bs=sc;best={ua,fa,ha:90,us:k,fs:k}}}
+    if(best)return best}
+  const [ua,fa]=ik(Sh,Wt,37,29,-1);return {ua,fa,ha:90}}
 function pushPose(p,maxL){const body=p.knee?(a,al)=>kneeBody(a):pushBody,b0=body(0,0),Wt=[b0.Sh[0]+p.hx,-3],L0=ds(b0.Sh,Wt),Lr=L0+((maxL||65.5)-L0)*p.up;
   let lo=0,hi=75;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(ds(body(m,m*p.k).Sh,Wt)<Lr)lo=m;else hi=m}
-  const a=(lo+hi)/2,b=body(a,a*p.k),A=ik(b.Sh,Wt,37,29,-1),B=ik(b.Sh,Wt,37,29,1),[ua,fa]=ad(b.Sh,37,A[0])[1]<=ad(b.Sh,37,B[0])[1]?A:B,arm={ua,fa,ha:90},leg={th:b.th,sh:b.sh??b.th,ft:b.ft};
+  const a=(lo+hi)/2,b=body(a,a*p.k),arm=pushArm(b.Sh,Wt),leg={th:b.th,sh:b.sh??b.th,ft:b.ft};
   return fk({H:b.H,tau:b.tau,hd:b.tau,n:{...leg,...arm},f:{...leg,...arm}})}
 const push={id:'push',title:'Push-up',sides:false,shadow:70,link:'cpress',
   how:'Lie face down, toes tucked, hands flat beside your chest, in line with your lower ribs. Push up so your whole body rises as one piece. If you can\u2019t, try once more from your knees.',
@@ -573,7 +581,7 @@ const cpress={id:'cpress',title:'Press-up comfort check',check:true,sides:false,
   q:'Did that cause pain?',ph:['Lying down','Pressing up','Hold','Lowering'],
   stills:['Face down, hands under shoulders','Press the chest up, hips stay down'],key:f=>[f.N[0]+16,f.N[1]-6],
   rest:()=>({up:0,hx:4,k:0}),hold:{up:1,hx:4,k:0},
-  build:p=>pushPose(p,50),
+  build:p=>pushPose(p,62),
   roles:()=>({a:'x',tr:'w',e:'s'}),read:[['Back arch',(f)=>90-f.tau]],props:()=>['','']
 };
 
