@@ -255,10 +255,18 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
   .sheet{animation:up .22s ease-out}
   @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 }
+/* short app disclaimer, same wording as the link page */
+.appfoot{max-width:560px;margin:0 auto;padding:8px 20px calc(28px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
+.appfoot p{margin:0}
+body:has(.fab) .appfoot{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body:has(.signin) .appfoot{max-width:none;background:var(--blue);color:#9a9a9a}
+body:has(.signin) .appfoot p{max-width:520px;margin:0 auto}
+@media print{.appfoot{display:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<footer class="appfoot"><p>The Brolic City Fitness app simplifies fitness information, gives trainers a place to share fitness tasks with their patrons, and helps patrons stay accountable. Its content is general information checked by a BCF trainer. It is not medical advice and does not replace your doctor; check with your doctor before starting a new exercise program, and stop if anything hurts.</p></footer>
 
 <script src="bodymap.js"></script>
 <script>
