@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Movement self-check · Brolic City Fitness</title>
+<meta name="claude:search" content="A phone-friendly movement self-check with ten short moves, such as a squat, step over, lunge, reach and push-up. For each move you tap the drawing that looks most like what you could do, check both sides, and get a total out of 21 with tips. Results save on your device, compare then and now, and copy as text for a trainer. Dark fitness-app look with animated figure drawings, including a side and back view of the shoulder reach.">
+<meta name="description" content="A phone-friendly movement self-check: try seven moves and three comfort checks, tap the picture closest to what you could do, and share the result with your trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0f10;--ink:#f5f1e6;--soft:#a9a291;--card:#18181a;--line:#2c2a26;--gold:#d8b04a;--goldsoft:rgba(216,176,74,.13);--warn:#ff8a3d;--w:#FF8A3D;--s:#9a958a;--x:#4AA3F0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto}
+header{padding-block:calc(env(safe-area-inset-top,0px) + 2rem) 1rem}
+.kicker{color:var(--gold);font:600 15px Oswald,sans-serif;letter-spacing:.04em}
+h1{font:600 clamp(32px,7vw,46px)/1.05 Oswald,Impact,sans-serif;margin:.2rem 0 .7rem}
+.lead{color:var(--soft);margin:0;max-width:60ch}
+.doc{margin-top:1.1rem;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:2px solid var(--warn);background:rgba(255,138,61,.1);border-radius:12px;font-size:15px}
+.doc b{display:block;font:600 18px Oswald,sans-serif;letter-spacing:.02em;color:var(--ink);margin-bottom:2px}
+.doc svg{flex:none;margin-top:3px}
+.safe{margin-top:1rem;padding:12px 14px;border-left:3px solid var(--gold);background:var(--goldsoft);border-radius:8px;font-size:15px}
+.need{margin:.9rem 0 0;padding-left:1.2rem;color:var(--soft);font-size:15px}.need b{color:var(--ink)}
+.move{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:22px}
+.move.check{border-style:dashed}
+.move h2{font:600 24px/1.15 Oswald,sans-serif;margin:0}
+.move.check h2 .num{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.num{color:var(--gold)}
+.how{color:var(--soft);margin:.4rem 0 1rem;font-size:15px}
+.q{font-weight:600;margin:0 0 10px}.qs{color:var(--gold);font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.opts:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.opts,.opts:has(> :nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;border:1.5px solid var(--line);border-radius:14px;background:#121213;color:inherit;font:inherit;font-size:14px;line-height:1.3;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.opt:hover{border-color:#5a5140}.opt:active{transform:scale(.98)}
+.opt:focus-visible,.chip:focus-visible,.lyr button:focus-visible,.play:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt[aria-pressed=true]{border-color:var(--gold);background:var(--goldsoft)}
+.opt[aria-pressed=true]::after{content:"\2713";position:absolute;top:6px;right:9px;color:var(--gold);font-weight:700}
+.opt svg{width:100%;max-width:130px;height:auto;aspect-ratio:1/1}.opt svg.crop{overflow:hidden;border-radius:10px}
+.row,.sides{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.sides{margin:0 0 12px}
+.lab{font-weight:600;margin-right:4px}
+.chip{min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:#121213;color:inherit;font:inherit;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--gold);background:var(--goldsoft);color:var(--gold)}
+.chip.yes[aria-pressed=true]{border-color:var(--warn);color:var(--warn);background:rgba(255,138,61,.1)}
+.sd{color:var(--soft);font-size:13px}
+.skip{margin-top:10px;background:none;border:0;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
+.skip[aria-pressed=true]{color:var(--gold)}
+.pain{margin-top:10px}
+.pain textarea,.field input,.field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#121213;color:var(--ink);font:16px Inter,sans-serif}
+.pain textarea{min-height:70px}.pain p{margin:6px 0 0;color:var(--warn);font-size:14px}
+.mirror svg.fig2{transform:scaleX(-1)}
+/* results */
+.res{margin-top:28px}
+.res h2,.ref h2{font:600 26px Oswald,sans-serif;margin:0 0 6px}
+.field{margin:12px 0}.field label{display:block;font-weight:600;margin-bottom:4px}.field .mut{display:block;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{min-height:46px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--gold);background:var(--gold);color:#111;font:600 16px Inter,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold)}
+.mut{color:var(--soft)}
+#r-msg{min-height:1.4em;color:var(--gold);margin:8px 0 0}
+#r-out,#p-out{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;outline:none}
+.tot{display:flex;align-items:baseline;gap:10px}.tot .big{font:600 52px/1 Oswald,sans-serif;color:var(--gold)}.tot .of{font-size:17px}
+.cmp{margin:.6rem 0 1rem}
+.rt{width:100%;border-collapse:collapse;font-size:15px}
+.rt th,.rt td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+.rt thead th{color:var(--soft);font-weight:500;font-size:13px;border-top:0}
+.rt .sc{white-space:nowrap;font-variant-numeric:tabular-nums}.rt .sc b{font-size:18px}
+.flag{color:var(--gold);font-weight:600}.up{color:#7bd389}.dn{color:var(--warn)}
+.painlist{margin-top:12px;padding:10px 12px;border-left:3px solid var(--warn);background:rgba(255,138,61,.08);border-radius:8px}
+.painlist ul{margin:6px 0 0;padding-left:1.2rem}
+#r-copytext{width:100%;min-height:150px;margin-top:10px;background:#121213;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px;font:14px ui-monospace,monospace}
+details.ref,details.coach{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+details summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:32px}
+.reft{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.reft th,.reft td{text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
+.reft th[colspan]{color:var(--gold);padding-top:12px}
+.src{font-size:14px;color:var(--soft);padding-left:1.2rem}
+footer{color:var(--soft);font-size:13px;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
+
+/* ---- layered anatomy figure ---- */
+.stage{margin:0 0 16px;border:1px solid var(--line);border-radius:16px;background:radial-gradient(120% 80% at 50% 30%,#2a2823 0%,#1b1a18 60%,#141413 100%);overflow:hidden}
+.st-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px 0}
+.st-lab{font:600 16px Oswald,sans-serif;color:var(--ink)}
+.phase{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums;min-width:8.5em;text-align:right}
+.stage svg.big{display:block;width:100%;height:min(52vh,340px)}
+.stills figcaption{padding:0 8px 4px;line-height:1.35}.stills figcaption b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#141413;font-size:12px;margin-right:4px}
+.stills svg.big{height:auto;max-height:min(34vh,230px)}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.views figure{margin:0}.views figcaption{text-align:center;font-size:13px;color:var(--soft)}
+.read{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--soft);padding:2px 12px 0;font-variant-numeric:tabular-nums}
+.read b{display:inline-block;min-width:3.2ch;text-align:right;color:var(--ink);font-weight:600}
+.ctrl:not(:has(.lyr)){justify-content:center;padding:10px 14px 14px}
+.ctrl{display:flex;align-items:center;gap:12px;padding:12px 14px 4px}
+.play{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#121213;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.play svg{width:16px;height:16px;fill:currentColor}
+.lyr{flex:1;display:flex;flex-direction:column;gap:2px}
+.lyr input{width:100%;accent-color:var(--gold);height:28px;margin:0}
+.lyr .stops{display:flex;justify-content:space-between}
+.lyr button{background:none;border:0;color:var(--soft);font:600 13px Inter,sans-serif;padding:6px 2px;min-height:36px;cursor:pointer}
+.lyr button.on{color:var(--gold)}
+.legend{margin:0;padding:0 14px 12px;font-size:13px;color:var(--soft);min-height:2.6em}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 5px 0 8px;vertical-align:-1px}
+.legend i.w{background:var(--w);margin-left:0}.legend i.s{background:var(--s)}.legend i.x{background:var(--x)}
+.fig2{--os:1;--og:0;--omo:0;--omw:0;--ob:0;--ono:1;--mus:#a8443c;overflow:visible}
+.fig2 .L.sk{opacity:var(--os)}.fig2 .L.gl{opacity:var(--og)}.fig2 .L.mo{opacity:var(--omo)}.fig2 .L.mw{opacity:var(--omw)}.fig2 .L.bn{opacity:var(--ob)}
+.fig2 .mu:not([data-r]),.fig2 .fb:not([data-r]){opacity:var(--ono)}
+.fig2 .sk-b{fill:url(#gsk)}
+.fig2 .shirt,.fig2 .trim{fill:#d8b04a}.fig2 .shorts{fill:#141316}
+.fig2 .neckline{fill:none;stroke:#8a6d24;stroke-width:.8}
+.fig2 .ear{fill:#b48d67}.fig2 .eye{fill:#2a2018}
+.fig2 .far{filter:brightness(.6)}
+.fig2 .floor{stroke:#4a463d;stroke-width:1}.fig2 .shadow{fill:rgba(0,0,0,.35)}
+.fig2 .mu{fill:var(--mus);stroke:#2a0d0b;stroke-width:.45;stroke-linejoin:round}
+.fig2 .fb{fill:url(#fib);pointer-events:none}
+.fig2 .tn{fill:#e6d9c2;stroke:#8c7f68;stroke-width:.35}
+.fig2 .tl{fill:none;stroke:#e6d9c2;stroke-width:.7;stroke-linecap:round}
+.fig2 .bn :is(path,circle,ellipse,rect){fill:#ece4d2;stroke:#8f846f;stroke-width:.45}
+.fig2 .bn .rb{fill:none;stroke:#e4dac4;stroke-width:1.3}
+.fig2 .bn .hb{fill:none;stroke:#ece4d2;stroke-width:1.1;stroke-linecap:round}
+.fig2 .bn .hole{fill:#1a1815}.fig2 .bn .ring{fill:none;stroke:#cfc6b2;stroke-width:1.2}
+.fig2 .gl path{fill:rgba(245,241,230,.05);stroke:rgba(245,241,230,.55);stroke-width:.7}
+.fig2 .mu.ta,.fig2 .mu.pe,.fig2 .mu.lt,.fig2 .mu.tr,.fig2 .mu.fe,.fig2 .mu.tm{fill:#8f3630}
+.fig2 .mu.bi,.fig2 .mu.pc,.fig2 .mu.ff,.fig2 .mu.ms,.fig2 .mu.sc{fill:#b04a40}
+@media print{.stage,.opts,.skip{display:none}}
+</style></head><body>
+<header class="pad"><div class="wrap">
+  <div class="kicker">Brolic City Fitness · Intake</div>
+  <h1>Movement self-check</h1>
+  <p class="lead">Seven moves and three comfort checks, about five minutes. Watch each move, try it, then tap the picture closest to what you could do. It isn’t a grade. This is your starting point, and a retake shows how far training takes you.</p>
+  <div class="doc" role="note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 6c-2.2 4.6-9.2 9-9.2 9z"/></svg><span><b>Check with your doctor first</b>Talk to your doctor before you start a new exercise program, especially if you have an injury, a heart, lung or joint condition, high blood pressure, or are pregnant or recently gave birth. If you feel chest pain, dizziness or shortness of breath, stop right away and get medical help.</span></div>
+  <div class="safe">Only try what feels safe, and stop if anything hurts. You can skip any move and do it with your trainer at your first session. This is a self-check for your training plan, not a medical test.</div>
+  <ul class="need"><li><b>You’ll need:</b> a dowel or broomstick, a cord or band tied between two chairs, a board or a straight line on the floor, and a friend if you have one.</li><li>For moves done on each side, tap <b>Right</b> or <b>Left</b> above the picture and answer for both. The lower side counts.</li></ul>
+</div></header>
+<main class="pad">
+  <div class="wrap" id="moves"></div>
+  <section class="wrap res" aria-labelledby="r-h">
+    <h2 id="r-h">Your results</h2>
+    <p class="lead">Scores are out of 3 for each move, 21 in all. Any move that hurt scores 0 so your trainer knows to look at it with you.</p>
+    <div class="field"><label for="r-name">First name</label><input id="r-name" autocomplete="given-name" maxlength="40"><span class="mut">Only kept on this phone, so a retake can show then vs now.</span></div>
+    <div class="btns"><button type="button" class="btn" id="r-show">See my results</button></div>
+    <div id="r-out" tabindex="-1" hidden aria-live="polite"></div>
+    <div id="r-acts" hidden><div class="btns"><button type="button" class="btn ghost" id="r-save">Save on this phone</button><button type="button" class="btn ghost" id="r-copy">Copy for my trainer</button></div>
+      <p id="r-msg" role="status"></p><textarea id="r-copytext" hidden readonly aria-label="Result text to copy"></textarea></div>
+  </section>
+  <details class="wrap coach"><summary>For your trainer: paste a result code</summary>
+    <div class="field"><label for="p-code">Result code</label><textarea id="p-code" rows="3" placeholder="BCF1…"></textarea></div>
+    <div class="btns"><button type="button" class="btn ghost" id="p-go">Show result</button></div><div id="p-out" hidden></div>
+  </details>
+  <details class="wrap ref"><summary>How the pictures were set</summary>
+    <p class="mut">Each picture is posed from joint angles, not drawn by hand. The deep squat trunk lean is solved so the body’s centre of mass stays over the feet. Body proportions and segment masses follow standard tables. Angles below are what the figures show for each choice (the number in brackets is its score); they are close approximations, not exact measurements.</p>
+    <table class="reft"><tbody id="ref-body"></tbody></table>
+    <p class="mut" style="margin-top:12px">Sources</p>
+    <ul class="src">
+      <li>Cook G, Burton L, Hoogenboom B. Pre-participation screening: the use of fundamental movements as an assessment of function, Parts 1 and 2. North American Journal of Sports Physical Therapy. 2006;1(2):62–72 and 1(3):132–139.</li>
+      <li>Winter DA. Biomechanics and Motor Control of Human Movement. 4th ed. Wiley; 2009 (body segment lengths and masses).</li>
+      <li>Hemmerich A, Brown H, Smith S, Marthandam SS, Wyss UP. Hip, knee, and ankle kinematics of high range of motion activities of daily living. Journal of Orthopaedic Research. 2006;24(4):770–781 (deep squat joint angles).</li>
+    </ul>
+  </details>
+</main>
+<footer class="pad"><div class="wrap">Brolic City Fitness · Movement self-check</div></footer>
+<script>
+/* ---------- Layered anatomy figure (side view, plus a back view) ----------
+   Screen coordinates: x right = the figure's front, y down. Segment angles: 0 = pointing up,
+   positive = turning toward the front (clockwise on screen), 180 = pointing down. */
+const FIG=(()=>{
+const R=Math.PI/180,S=Math.sin,C=Math.cos;
+const LEN={shank:49,thigh:49,trunk:58,neck:7,head:14,upper:37,fore:29,hand:19};
+const MASS={head:.081,trunk:.497,upper:.056,fore:.032,hand:.012,thigh:.2,shank:.093,foot:.029};
+/* --- geometry --- */
+const rS=(a,v)=>{const c=C(a*R),s=S(a*R);return [v[0]*c-v[1]*s,v[0]*s+v[1]*c]};
+const at=(o,a,v)=>{const r=rS(a,v);return [o[0]+r[0],o[1]+r[1]]};          // point v in a frame at o turned by a
+const ad=(p,l,a)=>[p[0]+l*S(a*R),p[1]-l*C(a*R)];                            // step l along angle a
+const dr=(p,q)=>Math.atan2(q[0]-p[0],-(q[1]-p[1]))/R;                        // angle from p to q
+const ds=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
+const lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const wrap=d=>((d%360)+540)%360-180;
+const la=(a,b,t)=>a+wrap(b-a)*t;                                              // turn the short way
+function ik(p,t,l1,l2,s){let d=ds(p,t);d=Math.max(Math.abs(l1-l2)+.01,Math.min(l1+l2-.01,d));
+  const al=Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d))/R,a1=dr(p,t)+s*al,j=ad(p,l1,a1);return [a1,dr(j,t)]}
+const angB=(o,a,b)=>{let d=Math.abs(Math.atan2(a[1]-o[1],a[0]-o[0])-Math.atan2(b[1]-o[1],b[0]-o[0]))/R;return d>180?360-d:d};
+
+/* --- deep squat balance (kept from the approved prototype): trunk lean is solved so the
+   body's centre of mass sits over the feet. Works in y-up maths; only x matters here. --- */
+const addU=(p,l,a)=>[p[0]+l*S(a*R),p[1]+l*C(a*R)];
+const lerpU=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function comAt(p,tau){
+  const lam=p.lam||0,ball=[17,0];
+  const ankle=[ball[0]-17*C(lam*R)+8*S(lam*R),17*S(lam*R)+8*C(lam*R)],heel=[ball[0]-23*C(lam*R),23*S(lam*R)];
+  const knee=addU(ankle,LEN.shank,p.ts),hip=[knee[0]-LEN.thigh*S(p.ph*R),knee[1]+LEN.thigh*C(p.ph*R)];
+  const sh=addU(hip,LEN.trunk,tau),neck=addU(sh,LEN.neck,tau),head=addU(neck,LEN.head,tau*.4);
+  const b=tau-p.e,el=addU(sh,LEN.upper,b),wr=addU(el,LEN.fore,b),hd=addU(wr,LEN.hand,b);
+  return MASS.head*head[0]+MASS.trunk*lerpU(sh,hip,.5)[0]+MASS.upper*lerpU(sh,el,.436)[0]+MASS.fore*lerpU(el,wr,.43)[0]+MASS.hand*lerpU(wr,hd,.5)[0]
+    +MASS.thigh*lerpU(hip,knee,.433)[0]+MASS.shank*lerpU(knee,ankle,.433)[0]+MASS.foot*lerpU(heel,ball,.5)[0];
+}
+function squatTau(p){const target=1.5+2.5*Math.min(1,p.ph/40)+(p.lam||0)/14*11;let lo=-15,hi=80;
+  for(let i=0;i<26;i++){const m=(lo+hi)/2;if(comAt(p,m)<target)lo=m;else hi=m}return (lo+hi)/2}
+
+/* --- forward kinematics: a pose q gives every joint point --- */
+function fk(q){
+  const H=q.H||[0,0],tau=q.tau||0,Sh=ad(H,58,tau),N=ad(Sh,7,tau);
+  const side=o=>{const K=ad(H,49,o.th),A=ad(K,49,o.sh),ft=o.ft||0,B=at(A,ft,[17,8]);
+    const us=o.us||1,fs=o.fs||1,hs=o.hs||1,E=ad(Sh,37*us,o.ua),W=ad(E,29*fs,o.fa),Hd=ad(W,19*hs,o.ha??o.fa);
+    return {H0:H,K,A,B,ft,toe:o.toe||0,E,W,Hd,us,fs,hs}};
+  const f={H,Sh,N,tau,hd:q.hd??tau,n:side(q.n),f:side(q.f||q.n),dx:0,dy:0};
+  if(q.an){const B=f[q.an[0]].B;f.dx=q.an[1]-B[0];f.dy=-B[1]}                 // stand that foot on the floor at x
+  return f;
+}
+/* joint readouts, in degrees */
+const READ={
+  knee:s=>180-angB(s.K,s.H0,s.A),
+  hip:(f,s)=>180-angB(f.H,f.Sh,s.K),
+  ankle:s=>90-angB(s.A,s.K,at(s.A,s.ft,[10,0])),
+  elbow:(f,s)=>180-angB(s.E,f.Sh,s.W),
+  shoulder:(f,s)=>180-Math.abs(wrap(dr(f.Sh,s.E)-f.tau))
+};
+
+/* ---- shapes, in each segment's own frame: +x = front of body, +y = down the limb ---- */
+const n=v=>+v.toFixed(2);
+function sp(P){const m=P.length;let d=`M${n(P[0][0])} ${n(P[0][1])}`;for(let i=0;i<m;i++){const a=P[(i-1+m)%m],b=P[i],c=P[(i+1)%m],e=P[(i+2)%m];
+  d+=`C${n(b[0]+(c[0]-a[0])/6)} ${n(b[1]+(c[1]-a[1])/6)} ${n(c[0]-(e[0]-b[0])/6)} ${n(c[1]-(e[1]-b[1])/6)} ${n(c[0])} ${n(c[1])}`}return d+'Z'}
+const SK={
+ thigh:[[0,-8],[8,-4],[9.5,8],[9,24],[7.6,38],[6.6,47],[2,52],[-4,51],[-7.5,40],[-9.5,24],[-12,8],[-12,-4]],
+ shank:[[0,-6],[6.5,-3],[5.6,8],[4.8,22],[3.8,38],[3.4,48],[0,50.5],[-3.6,49],[-5,40],[-8.6,22],[-9,12],[-7,2],[-6,-3]],
+ foot:[[-3,-4],[4,-3],[10,.6],[15.5,3.4],[18.6,8.2],[10,8.5],[-6,8.4],[-8,5.6],[-7.6,1]],
+ toes:[[-2,-4.6],[3.5,-3],[7,-1.4],[7.6,0],[-1.5,0]],
+ trunk:[[6,6],[11,-4],[10,-18],[9,-26],[12.6,-38],[13,-50],[9.4,-58],[4,-63.5],[-5,-63.5],[-10.4,-57],[-12,-46],[-10.2,-32],[-8,-22],[-11,-12],[-15,-4],[-14.4,4],[-8,9],[0,8.4]],
+ head:[[4,4],[4.2,-3.6],[10,-5],[11.6,-8.4],[11,-10.6],[13.6,-12.8],[11.4,-17],[10.4,-22],[6,-25.6],[-2,-27],[-8.6,-21],[-9,-13],[-6.4,-7.6],[-4.6,4]],
+ upper:[[0,-8],[6.8,-4],[6.6,4],[5.4,11],[6.4,22],[5.2,31],[4.6,37.4],[1,40.4],[-3.6,40],[-5.4,35],[-7.2,15],[-7,4],[-6.4,-4]],
+ fore:[[4.6,-2],[5.8,5],[4.6,14],[3.6,22],[3.4,29],[-3.4,29],[-3.6,22],[-5,12],[-5.6,6],[-4.8,-2]],
+ hand:[[3.4,0],[4.3,6],[4.4,12],[3,17.6],[0,19.4],[-2.6,18],[-3.6,12],[-3.6,5],[-3.2,0]]
+};
+/* muscles: [group, points]. Groups: q quads, h hamstrings, ta shin, pe peroneals, c calf, a abs,
+   lt lats, e back extensors, pc chest, t traps, gl glutes, d deltoid, bi biceps, br brachialis,
+   tr triceps, ff/fe forearm, sc/tm/ms neck and jaw */
+const MU={
+ thigh:[['q rf',[[1.6,1],[7.6,-1],[9,8],[8.6,24],[7,37],[5,43],[2.6,44],[1,33],[.8,18]]],
+        ['q vl',[[1.4,3],[.8,18],[1,33],[2.6,44],[-3,46],[-5.6,36],[-6,18],[-4.6,5]]],
+        ['h',[[-6.6,2],[-7,18],[-6.2,34],[-4.4,47],[-6.6,47],[-8,40],[-9.2,24],[-11.2,8],[-10.6,0]]]],
+ shank:[['ta',[[5.6,3],[5,14],[4.2,28],[3,40],[1.6,40],[2,26],[2.6,12],[3,3]]],
+        ['pe',[[2.6,4],[1.6,20],[.6,38],[-1.4,40],[-1.4,24],[-1,8],[0,3]]],
+        ['c',[[-1.4,20],[-2,32],[-2.6,40],[-3.6,42],[-5,34],[-6,28],[-4,25]]],
+        ['c',[[-1,2],[-2.4,12],[-3.4,26],[-5.2,31],[-8.6,22],[-9,12],[-7,3],[-4,0]]]],
+ trunk:[['a',[[4,-4],[6.5,-14],[6.5,-28],[8,-39],[3,-44],[-4,-36],[-6,-24],[-6,-14],[-2,-6]]],
+        ['a',[[6,-2],[10.6,-6],[9.6,-18],[9.4,-28],[11.6,-38],[8,-39.4],[6.5,-28],[6.5,-14],[4,-4]]],
+        ['lt',[[-3,-44],[1,-52],[-4,-56],[-11,-52],[-12,-44],[-10,-32],[-7,-24],[-5.6,-26],[-4,-36]]],
+        ['e',[[-8,-6],[-11.4,-12],[-8.4,-22],[-10.4,-32],[-12,-46],[-10.6,-56],[-8.6,-55],[-9.6,-46],[-8,-32],[-6.4,-22],[-8.6,-12],[-6,-6]]],
+        ['pc',[[12.6,-40],[13,-50],[9.6,-58],[3,-58.4],[1,-51],[5,-42]]],
+        ['t',[[-11,-56],[-9.4,-60.6],[-5,-64],[-2.4,-65.6],[2,-62],[1,-56.6],[-4,-55.4]]]],
+ pelvis:[['gl',[[-11,-14],[-6,-16.4],[-2,-9],[-1.4,-14],[-5,-22],[-10,-20]]],
+         ['gl',[[-15,-4],[-14.4,4],[-9,9],[-3,8],[0,2],[-2.4,-8],[-6,-15],[-11.6,-13]]]],
+ upper:[['d',[[6.8,-3],[6.4,6],[4,14],[1.6,18],[-2,14],[-6.6,6],[-7,-3],[0,-8.4]]],
+        ['bi',[[5.8,10],[5,22],[4,32],[2.4,36.4],[1,30],[1.4,18],[3,12]]],
+        ['br',[[1.4,18],[1,30],[2.4,36.4],[-1,36.6],[-1.6,26]]],
+        ['tr',[[-6.6,4],[-6,16],[-5,28],[-3.8,36.4],[-1.4,36.6],[-1.6,24],[-2,14]]]],
+ fore:[['ff',[[4.2,-1],[4.6,6],[3.4,18],[1.6,26],[0,18],[.6,4]]],
+       ['fe',[[.6,4],[0,18],[1.6,26],[-2.6,27],[-3.6,18],[-4.6,6],[-4,-1]]]],
+ head:[['sc',[[-2.6,-11],[-.4,-12],[4.4,1],[3.6,4],[2,3]]],
+       ['tm',[[-4,-18],[1,-24],[7,-22],[8,-18],[4,-14],[-1,-14]]],
+       ['ms',[[4.4,-12],[7.4,-11],[8.6,-5.6],[5,-4.6],[3.6,-8]]]]
+};
+const TEND={
+ thigh:'<ellipse class="tn" cx="6.4" cy="45.6" rx="2.6" ry="3.8"/><path class="tn" d="M-6 3 L-5 46 L-4 46 L-5 3Z"/>',
+ shank:'<path class="tn" d="M4.6 -2 C5.6 0 5.4 3 4.6 4 L3 4 C3.4 2 3.6 0 3 -2Z"/><path class="tn" d="M-2.6 38 C-2.4 44 -2.6 48 -3.6 51 L-5 50.6 C-4.6 46 -4.4 42 -4.6 38Z"/>',
+ foot:'<path class="mu ft" d="M-3 -4 L4 -3 L10 .6 L15.5 3.4 L18.6 8.2 L-6 8.4 L-8 5.6 L-7.6 1Z"/><path class="tl" d="M2 -2.6 L17 4.6 M4 -.6 L17 6 M-5 3 L-7.4 6"/>',
+ toes:'<path class="tl" d="M-1 -3 L7 -1.2 M-1 -1.6 L7 -.6"/>',
+ fore:'<path class="tl" d="M2 20 L1.6 29 M-1 20 L-1.2 29 M-2.6 22 L-2.2 29"/>',
+ hand:'<path class="tl" d="M-1.6 1 L-1.8 18 M0 1 L0 19 M1.6 1 L1.8 18"/>'
+};
+const BONE={
+ thigh:'<circle cx="-3.6" cy="1.4" r="3"/><path d="M-1.6 3 C.6 14 .6 30 -.6 42 L1.8 42 C3.2 30 3.2 14 1.4 3Z"/><ellipse cx=".4" cy="45.4" rx="5.6" ry="4.4"/><ellipse cx="6.6" cy="44.6" rx="2.2" ry="3.6"/><circle cx="0" cy="0" r="4.2"/>',
+ shank:'<path d="M-5.6 -.4 L5.6 -.4 L5 3.4 L2.4 4.6 L-2.4 4.6 L-5 3.4Z"/><path d="M1.4 4 C2.8 18 2.4 34 1.8 46 L-.4 46 C-.4 34 -.6 18 -1.4 4Z"/><circle cx="1" cy="48.6" r="2.6"/><circle cx="-4.4" cy="4.4" r="1.9"/><path d="M-5 5 L-3.6 48 L-2.8 48 L-4 5Z"/><circle cx="-3.2" cy="49" r="2.3"/>',
+ foot:'<ellipse cx="0" cy="3" rx="4.2" ry="3"/><path d="M-2 4.6 L-7.4 4 L-8.4 7 L-6 8.4 L0 8 L2 6Z"/><ellipse cx="5.6" cy="4.4" rx="2.6" ry="2.2"/><path d="M7 3.6 L17.6 6.6 L17.4 8.2 L7 5.8Z"/><path d="M7.4 5.4 L17.2 7.6 L17 8.6 L7.2 6.6Z" opacity=".8"/>',
+ toes:'<path d="M0 -2.4 L3.6 -1.8 L3.6 -.8 L0 -1.2Z"/><path d="M4.2 -1.6 L7 -.8 L7 0 L4.2 -.6Z"/>',
+ trunk:'<path class="rb" d="M-9 -33 C-2 -26 6 -27 10.6 -36 M-9.4 -37 C-2 -30 6 -31 11 -40 M-9.6 -41 C-2 -34 6 -35 11.6 -44 M-9.6 -45 C-2 -39 6 -40 12 -48 M-9.4 -49 C-3 -44 5 -45 11.6 -52 M-9 -53 C-3 -49 4 -50 10.6 -55.6"/><path d="M11.2 -55 L12.4 -54 L10.6 -38 L9.6 -38.4Z"/>'
+   +[[-9,-10],[-7.4,-17],[-6.6,-23.4],[-7.4,-30],[-8.8,-37],[-9.4,-44],[-8.6,-51],[-6.6,-57.6],[-4.6,-63]].map(([x,y],i)=>`<rect x="${x-1.6}" y="${y-1.5}" width="3.4" height="3" rx="1" transform="rotate(${[10,6,-4,-10,-12,-4,10,20,24][i]} ${x} ${y})"/><path d="M${x-1} ${y} L${x-3.6} ${y+1.2}" class="rb"/>`).join('')
+   +'<path d="M2.6 -60 L10.6 -58 L10.4 -57 L2.4 -59Z"/>',
+ scap:'<path d="M-10.6 -56 L-4 -55.6 L-6 -50 L-8.4 -40 L-9.6 -40.6Z"/>',
+ pelvis:'<path d="M-12 -16 C-8 -22 0 -23 4.6 -18 C6.6 -12 5.6 -7 3 -3 L5.6 3.6 L3.6 5.2 L-1 3 L-3.6 7 L-6 6.6 L-6.6 1 C-9.6 -3 -11.6 -9 -12 -16Z"/><circle class="ring" cx="0" cy="0" r="4.6"/><path d="M-9.6 -12 L-7 -5 L-10.6 1.6 L-12.6 -4Z"/>',
+ upper:'<circle cx=".4" cy="-.6" r="4"/><path d="M-1.4 2 L1.6 2 L1.2 34 L-1.2 34Z"/><ellipse cx="0" cy="35.8" rx="4.8" ry="2.8"/>',
+ fore:'<circle cx="-3" cy="-1" r="2"/><path d="M-2.4 0 L-.6 0 L-1.4 28 L-2.6 28Z"/><path d="M.6 1 L2.4 1 L2 28 L.6 28Z"/>',
+ hand:'<ellipse cx="0" cy="2.6" rx="2.6" ry="2"/><path d="M-1.8 4 L-2 11 M0 4 L0 11.4 M1.8 4 L2 11" class="hb"/><path d="M-2 12 L-2.2 17.4 M0 12.6 L0 18.6 M2 12 L2.2 17.4" class="hb"/>',
+ head:'<path d="M-9 -16 C-9 -24 -3 -27.4 3 -26.6 C8 -25.6 10.8 -21 10.8 -16.6 L11.6 -13.2 L10 -11.4 L10.6 -9 L4.4 -8.6 L3 -12 L-1.6 -11 C-5 -9 -8.4 -10.6 -9 -16Z"/><ellipse class="hole" cx="7" cy="-15.6" rx="2.6" ry="2.4"/><path d="M10.4 -8.6 L10.6 -5.6 L9.4 -4.2 L4.4 -4 L2.6 -8 L3.4 -9Z"/><path d="M-3.6 -10 L-3 4 L-1.8 4 L-2.4 -10Z" class="hb"/>'
+};
+const CLOTH={
+ trunk:'<g clip-path="url(#cp-trunk)"><rect class="shirt" x="-30" y="-80" width="60" height="56"/><rect class="shorts" x="-30" y="-24" width="60" height="44"/><rect class="trim" x="-30" y="-25" width="60" height="1.4"/></g><path class="neckline" d="M4 -63.4 C1 -61 -3 -61 -5 -63.4"/>',
+ thigh:'<g clip-path="url(#cp-thigh)"><rect class="shorts" x="-20" y="-12" width="40" height="30"/><rect class="trim" x="-6.4" y="-12" width="1.4" height="30"/></g>',
+ upper:'<g clip-path="url(#cp-upper)"><rect class="shirt" x="-12" y="-12" width="24" height="21"/></g>'
+};
+function layers(name,lite,extraSk=''){
+  const o=SK[name]?sp(SK[name]):'',sk=`<g class="L sk">${o?`<path class="sk-b" d="${o}"/>`:''}${CLOTH[name]||''}${extraSk}</g>`;
+  if(lite)return sk;
+  const mw=(MU[name]||[]).map(([g,P])=>{const d=sp(P);return `<path class="mu ${g}" d="${d}"/><path class="fb" d="${d}"/>`}).join('');
+  return `${sk}<g class="L bn">${BONE[name]||''}</g><g class="L mo">${TEND[name]||''}</g><g class="L mw">${mw}</g><g class="L gl">${o?`<path d="${o}"/>`:''}</g>`;
+}
+const KNEECAP='<circle class="sk-b" cx="0" cy="0" r="6.2"/>',ELB='<circle class="sk-b" cx="0" cy="0" r="4.8"/>';
+const EAR='<ellipse class="ear" cx="-1.4" cy="-14" rx="2" ry="3"/><circle class="eye" cx="7.6" cy="-16" r=".9"/>';
+const limbSet=(s,l)=>`<g data-s="${s}thigh">${layers('thigh',l)}</g><g data-s="${s}shank"><g class="L sk">${KNEECAP}</g>${layers('shank',l)}</g><g data-s="${s}foot">${layers('foot',l)}</g><g data-s="${s}toes">${layers('toes',l)}</g>`;
+const armSet=(s,l)=>`<g data-s="${s}upper">${layers('upper',l)}</g><g data-s="${s}fore"><g class="L sk">${ELB}</g>${layers('fore',l)}</g><g data-s="${s}hand">${layers('hand',l)}</g>`;
+const markup=l=>`<ellipse class="shadow" cx="8" cy="1.6" rx="30" ry="3.4"/><line class="floor" x1="-400" y1="0" x2="500" y2="0"/>
+<g class="wr"><g class="pb"></g><g class="bd"><g class="far">${armSet('f',l)}${limbSet('f',l)}</g>
+<g data-s="trunk">${layers('trunk',l)}${l?'':`<g class="L bn" data-s="scap">${BONE.scap}</g>`}</g>
+<g data-s="head">${layers('head',l,EAR)}</g>${limbSet('n',l)}<g data-s="pelvis">${layers('pelvis',l)}</g>${armSet('n',l)}</g><g class="pf"></g></g>`;
+const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gsk" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#e3c9a8"/><stop offset=".55" stop-color="#cfae88"/><stop offset="1" stop-color="#a98663"/></linearGradient>
+<pattern id="fib" patternUnits="userSpaceOnUse" width="1.6" height="8"><path d="M.4 0 V8" stroke="#2a0d0b" stroke-width=".35" opacity=".55"/></pattern>
+<clipPath id="cp-trunk"><path d="${sp(SK.trunk)}"/></clipPath><clipPath id="cp-thigh"><path d="${sp(SK.thigh)}"/></clipPath><clipPath id="cp-upper"><path d="${sp(SK.upper)}"/></clipPath>
+</defs></svg>`;
+function make(svg,lite){
+  svg.innerHTML=markup(lite);const m={svg,wr:svg.querySelector('.wr'),bd:svg.querySelector('.bd'),pb:svg.querySelector('.pb'),pf:svg.querySelector('.pf'),shadow:svg.querySelector('.shadow'),mus:[]};
+  svg.querySelectorAll('[data-s]').forEach(g=>m[g.dataset.s]=g);
+  svg.querySelectorAll('.mu').forEach(p=>{const sc=p.closest('[data-s]').dataset.s,side=/^[nf](thigh|shank|foot|toes|upper|fore|hand)$/.test(sc)?sc[0]:'';
+    const g=p.getAttribute('class').split(' ')[1];m.mus.push([p,side,g,p.nextElementSibling])});
+  return m;
+}
+const T=(g,p,a,k=1)=>g.setAttribute('transform',`translate(${n(p[0])} ${n(p[1])}) rotate(${n(a)})${k!==1?` scale(1 ${n(k)})`:''}`);
+function pose(m,f){
+  const H=f.H;
+  for(const s of ['n','f']){const o=f[s];
+    T(m[s+'thigh'],H,dr(H,o.K)-180);T(m[s+'shank'],o.K,dr(o.K,o.A)-180);T(m[s+'foot'],o.A,o.ft);T(m[s+'toes'],o.B,o.ft+o.toe);
+    T(m[s+'upper'],f.Sh,dr(f.Sh,o.E)-180,o.us);T(m[s+'fore'],o.E,dr(o.E,o.W)-180,o.fs);T(m[s+'hand'],o.W,dr(o.W,o.Hd)-180,o.hs)}
+  T(m.trunk,H,f.tau);T(m.pelvis,H,f.tau);T(m.head,f.N,f.hd);
+  if(m.scap)m.scap.setAttribute('transform',`rotate(${n(-Math.min(60,READ.shoulder(f,f.n)/3))} -6 -55)`);
+  m.wr.setAttribute('transform',`translate(${n(f.dx)} ${n(f.dy)})`);
+}
+/* muscle roles: w working (orange), s steadying (gray), x stretching (blue) */
+const ROLE={w:[255,138,61],s:[154,149,138],x:[74,163,240]},BASE=[168,68,60];
+function roles(m,map,k){
+  for(const [p,side,g,fb] of m.mus){const r=map[side+'.'+g]||map[g];
+    if(!r){if(p.dataset.r){p.style.fill='';p.removeAttribute('data-r');fb.removeAttribute('data-r')}continue}
+    const c=ROLE[r],t=r==='s'?Math.min(1,.35+k):k;
+    p.style.fill=`rgb(${c.map((v,i)=>Math.round(BASE[i]+(v-BASE[i])*t)).join(',')})`;p.dataset.r=r;fb.dataset.r=r}
+}
+
+/* ---------- Back view (for moves where the side view hides what matters) ----------
+   World coordinates, floor at y 0, figure's right side on the screen's right.
+   The near (n) arm sits on the right, the far (f) arm on the left, so muscle roles match the side view. */
+const BACK=(()=>{
+const mir=P=>P.map(([x,y])=>[-x,y]);
+const sym=R=>R.concat(mir(R.slice(1,-1)).reverse());                         // R runs top to bottom on the right, x=0 at both ends
+const pts=P=>P.map(([x,y])=>`${n(x)},${n(y)}`).join(' ');
+const both=(g,R)=>[[g,R],[g,mir(R)]];
+const SH=[19,-162];
+const O={
+ trunk:sym([[0,-176],[5.5,-176],[6.5,-171],[13,-168.5],[20,-167],[24.5,-163],[25,-156],[22,-149],[19.5,-145],[18.6,-136],[16,-126],[13.6,-117],[14.4,-110],[16.4,-102],[16.6,-94],[14,-88],[7,-85.6],[0,-87.5]]),
+ head:sym([[0,-199.5],[6.6,-197.6],[10.4,-192],[11,-185],[9.6,-179.6],[6.4,-176.6],[0,-175.6]]),
+ leg:[[1.5,-88],[9,-89],[16.2,-96],[15.6,-80],[14,-66],[12.6,-57],[13.4,-48],[13.6,-38],[11.6,-24],[9.6,-13],[9.2,-6],[10.4,-1.6],[8,.2],[4.6,.2],[3.6,-3],[4.2,-9],[3.8,-20],[2.8,-34],[2.6,-46],[3.2,-56],[2.4,-70]],
+ upper:[[0,-7],[6.4,-4.4],[7,4],[6.2,12],[6.6,20],[5.4,30],[4.8,37],[0,39.6],[-4.8,37],[-5.6,30],[-6.6,22],[-6,10],[-6.2,2],[-6,-4.4]],
+ fore:[[0,-3],[4.8,-1.6],[5.6,5],[4.4,14],[3.6,22],[3.4,29],[0,30],[-3.4,29],[-3.6,22],[-4.6,12],[-5.4,5],[-4.8,-1.6]]
+};
+const MUB={
+ legs:[...both('h',[[3,-88],[9,-88],[15,-90],[15,-80],[13.6,-66],[12,-58],[9.6,-60],[7,-57],[4.4,-60],[3.2,-70]]),
+       ...both('c',[[3.4,-54],[8,-56],[12.6,-55],[13.4,-46],[13,-36],[10,-30],[8,-36],[6.6,-30],[3.4,-36],[2.8,-46]])],
+ trunk:[...both('e',[[1.2,-130],[4,-131],[5.4,-120],[6,-110],[5.4,-102],[1.2,-100]]),
+        ...both('lt',[[3,-140],[8,-147],[14,-150],[19.6,-147],[18.6,-136],[16,-126],[13.8,-117],[9,-112.6],[3,-111.6],[2.4,-126]]),
+        ...both('rc',[[11,-157],[17,-162],[21.4,-160],[20,-150],[14,-149.6],[8,-147.6]]),
+        ['t',sym([[0,-176],[5,-175.6],[6.8,-171],[14,-168.4],[20,-166.4],[17,-162],[11,-157],[6,-146],[2.6,-132],[0,-127]])],
+        ...both('gl',[[8,-108.6],[14.4,-111],[16.4,-102],[15,-103.6],[10,-104]]),
+        ...both('gl',[[1,-104],[8,-107.6],[15,-104],[16.6,-96],[15,-89],[8,-86],[1.4,-88]])],
+ head:[['tm',sym([[0,-199],[6.4,-197.2],[10,-191.6],[10.4,-185],[6,-182.6],[0,-183.4]])],
+       ...both('sc',[[1.2,-183],[5.6,-182.4],[7.4,-178],[6.4,-175.6],[1.4,-175.8]])],
+ upper:[['tr',[[-4.8,8],[-1,12],[1,12],[4.8,8],[4.4,22],[3,33],[1.4,36],[-1.4,36],[-3,33],[-4.4,22]]],
+        ['d',[[0,-7.6],[6.2,-4.4],[6.6,4],[4.4,12],[0,16],[-4.4,12],[-6.6,4],[-6.2,-4.4]]]],
+ fore:[['fe',[[3.8,0],[4.2,7],[3,18],[1.4,26],[-1.4,26],[-3,18],[-4.2,7],[-3.8,0]]]]
+};
+const vert=[];for(let y=-173;y<=-103;y+=5.4)vert.push(`<rect x="-1.9" y="${n(y-1.6)}" width="3.8" height="3.4" rx="1"/>`);
+const ribs=[];for(let y=-160;y<=-124;y+=6)for(const s of [1,-1])ribs.push(`M${2*s} ${y} C${10*s} ${y-2.4} ${16.4*s} ${y+1.4} ${17*s} ${y+8.6}`);
+const legBone=s=>`<path d="M${10*s} -99 L${8.6*s} -60 L${6.4*s} -60 L${8*s} -100Z"/><ellipse cx="${7.6*s}" cy="-56" rx="5.4" ry="3.4"/><path d="M${8.6*s} -53 L${8*s} -10 L${6.4*s} -10 L${6*s} -53Z"/><path d="M${11.6*s} -52 L${10.8*s} -11 L${10*s} -11 L${10.6*s} -52Z"/><ellipse cx="${7.6*s}" cy="-6" rx="3.6" ry="2.6"/>`;
+const BN={
+ legs:legBone(1)+legBone(-1),
+ trunk:`<path class="rb" d="${ribs.join('')}"/>${vert.join('')}<path d="M${pts(sym([[0,-109],[6,-111],[14,-114],[16,-106],[13,-98],[9,-94],[4,-92],[0,-96]])).replace(/ /g,' L')}Z"/><circle class="ring" cx="10" cy="-100" r="3.6"/><circle class="ring" cx="-10" cy="-100" r="3.6"/>`,
+ head:'<ellipse cx="0" cy="-187.6" rx="9.6" ry="11.4"/><path d="M-1.8 -177 L1.8 -177 L1.6 -175 L-1.6 -175Z"/>',
+ scap:`<path d="M5 -161 L15.4 -163.6 L16.8 -161 L11 -146 L8.4 -146.6Z"/><path class="rb" d="M6 -158.6 L16.6 -161.4"/>`,
+ upper:'<circle cx="0" cy="-.4" r="4"/><path d="M-1.4 2 L1.4 2 L1.2 34 L-1.2 34Z"/><ellipse cx="0" cy="35.8" rx="5" ry="2.8"/>',
+ fore:'<path d="M-2.6 0 L-.8 0 L-1.4 28 L-2.6 28Z"/><path d="M.8 0 L2.6 0 L2.4 28 L.8 28Z"/>'
+};
+const TN={
+ legs:[1,-1].map(s=>`<path class="tn" d="M${5.6*s} -36 L${8.8*s} -36 L${8.2*s} -9 L${6.6*s} -9Z"/>`).join(''),
+ fore:'<path class="tl" d="M1.6 20 L1.2 29 M-1.2 20 L-1.2 29"/>'
+};
+const CL={
+ trunk:'<g clip-path="url(#cpb-body)"><rect class="shirt" x="-40" y="-169.6" width="80" height="55.6"/><rect class="shorts" x="-40" y="-114" width="80" height="40"/><rect class="trim" x="-40" y="-115" width="80" height="1.4"/></g>',
+ upper:'<g clip-path="url(#cpb-upper)"><rect class="shirt" x="-12" y="-12" width="24" height="20"/></g>'
+};
+const pathOf=P=>sp(P);
+function stack(key,o,lite,extraSk=''){
+  const d=Array.isArray(o)?o.map(pathOf).join(''):'';
+  const sk=`<g class="L sk">${d?`<path class="sk-b" d="${d}"/>`:''}${CL[key]||''}${extraSk}</g>`;
+  if(lite)return sk;
+  const mw=(MUB[key]||[]).map(([g,P])=>{const p=sp(P);return `<path class="mu ${g}" d="${p}"/><path class="fb" d="${p}"/>`}).join('');
+  return `${sk}<g class="L bn">${BN[key]||''}</g><g class="L mo">${TN[key]||''}</g><g class="L mw">${mw}</g><g class="L gl">${d?`<path d="${d}"/>`:''}</g>`;
+}
+const LEGS=[O.leg,mir(O.leg)];
+const legsSk=`<g class="L sk"><g clip-path="url(#cpb-body)"><rect class="shorts" x="-40" y="-114" width="80" height="40"/></g></g>`;
+const EARS='<ellipse class="ear" cx="10.6" cy="-186" rx="1.8" ry="3"/><ellipse class="ear" cx="-10.6" cy="-186" rx="1.8" ry="3"/>';
+const arm=(s,l)=>`<g data-s="${s}upper">${stack('upper',[O.upper],l)}</g><g data-s="${s}fore"><g class="L sk">${ELB}</g>${stack('fore',[O.fore],l)}</g><g data-s="${s}hand">${layers('hand',l)}</g>`;
+const markup=l=>`<ellipse class="shadow" cx="0" cy="1.6" rx="22" ry="3.4"/><line class="floor" x1="-400" y1="0" x2="400" y2="0"/>
+<g class="wr"><g class="pb"></g><g class="bd"><g data-s="legs">${stack('legs',LEGS,l)}${l?legsSk:''}</g>
+<g data-s="trunk">${stack('trunk',[O.trunk],l)}</g>${l?'':`<g class="L bn"><g data-s="nscap">${BN.scap}</g><g data-s="fscap" transform="scale(-1 1)"><g>${BN.scap}</g></g></g>`}
+<g data-s="head">${stack('head',[O.head],l,EARS)}</g>${arm('f',l)}${arm('n',l)}</g><g class="pf"></g></g>`;
+const DEFSB=`<clipPath id="cpb-body"><path d="${sp(O.trunk)}${sp(O.leg)}${sp(mir(O.leg).reverse())}"/></clipPath><clipPath id="cpb-upper"><path d="${sp(O.upper)}"/></clipPath>`;
+function bmake(svg,lite){
+  svg.innerHTML=markup(lite);const m={svg,wr:svg.querySelector('.wr'),pb:svg.querySelector('.pb'),pf:svg.querySelector('.pf'),shadow:svg.querySelector('.shadow'),mus:[]};
+  svg.querySelectorAll('[data-s]').forEach(g=>m[g.dataset.s]=g);
+  if(m.fscap)m.fscap=m.fscap.firstElementChild;
+  svg.querySelectorAll('.mu').forEach(p=>{const sc=p.closest('[data-s]').dataset.s,side=/^[nf](upper|fore|hand)$/.test(sc)?sc[0]:'';
+    m.mus.push([p,side,p.getAttribute('class').split(' ')[1],p.nextElementSibling])});
+  return m;
+}
+/* q: {n:{E,W,Hd},f:{...},sn,sf}: elbow, wrist and hand-tip points. A segment that points toward or away
+   from the viewer comes out shorter, which is how it looks from behind. sn/sf: shoulder blade turn in degrees. */
+function bpose(m,q){const out={};
+  for(const s of ['n','f']){const {E,W,Hd}=q[s],S=s==='n'?SH:[-SH[0],SH[1]],k=(a,b,l)=>Math.max(.2,Math.min(1,ds(a,b)/l));
+    T(m[s+'upper'],S,dr(S,E)-180,k(S,E,37));T(m[s+'fore'],E,dr(E,W)-180,k(E,W,29));T(m[s+'hand'],W,dr(W,Hd)-180,k(W,Hd,19));out[s]={S,E,W,Hd}}
+  if(m.nscap)m.nscap.setAttribute('transform',`rotate(${n(q.sn||0)} 13 -161)`);
+  if(m.fscap)m.fscap.setAttribute('transform',`rotate(${n(q.sf||0)} 13 -161)`);
+  return out;
+}
+return {make:bmake,pose:bpose,SH,DEFS:DEFSB};
+})();
+return {fk,pose,make,roles,squatTau,READ,DEFS:DEFS.replace('</defs>',BACK.DEFS+'</defs>'),BACK,ik,ad,dr,ds,at,lp,la,wrap,rS};
+})();
+
+/* ---------- The moves ----------
+   Each move: a rest pose and a target pose (numbers that get blended), a builder that turns them
+   into joint angles, the picture choices with their scores, muscle roles, readouts and gym props.
+   Scores follow the 3-2-1-0 screen: pain is always 0. */
+const MOVES=(()=>{
+const {fk,ik,ad,dr,ds,at,lp,la,READ,squatTau}=FIG;
+const STAND={th:180,sh:180,ft:0};
+const DOWN={ua:180,fa:180,ha:180};
+const r0=v=>Math.round(v);
+const WOOD='#b9925c',WOODD='#6e5634';
+const dowelEnd=(p,r=3.4)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${WOOD}" stroke="${WOODD}" stroke-width="1"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r*.35}" fill="${WOODD}"/>`;
+const stick=(a,b,w=3.2)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${WOODD}" stroke-width="${w+1.4}" stroke-linecap="round"/><line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${WOOD}" stroke-width="${w}" stroke-linecap="round"/>`;
+const board=(x1,x2,y,h=4)=>`<rect x="${x1.toFixed(1)}" y="${(y-h).toFixed(1)}" width="${(x2-x1).toFixed(1)}" height="${h}" rx="1" fill="#5d4c36" stroke="#3a2f22" stroke-width=".8"/>`;
+const tick=(x,y1,y2)=>`<line x1="${x.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#d8b04a" stroke-width="1.6" stroke-linecap="round"/>`;
+const gap=(a,b,c='#d8b04a')=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="1.8" stroke-dasharray="2.5 2"/>`;
+const fist=p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.6" fill="#c9a680" stroke="#6d5238" stroke-width=".8"/>`;
+const wobble=(x,y)=>`<path d="M${x-9} ${y} q3 -4 6 0 t6 0 t6 0 M${x-9} ${y+5} q3 -4 6 0 t6 0 t6 0" fill="none" stroke="#d8b04a" stroke-width="1.4" stroke-linecap="round"/>`;
+
+/* 1 · Deep squat. ts shin lean, ph thigh angle from vertical, e arm line vs trunk, lam heel lift. */
+const squat={id:'squat',title:'Deep squat',sides:false,shadow:30,
+  how:'Hold a dowel (or broomstick) overhead, arms straight. Feet shoulder-width, toes forward. Squat as low as you can. If your heels lift, try again with your heels on a board.',
+  q:'How low could you get?',
+  ph:['Standing tall','Lowering down','Bottom','Pushing up'],
+  rest:p=>({ts:1,ph:1,e:4,lam:p.lam?2:0,board:p.board}),
+  picks:[['A little way down',1,{ts:20,ph:38,e:6,lam:0}],
+         ['Thighs about level with the floor',1,{ts:31,ph:84,e:10,lam:0}],
+         ['All the way down, but only with heels on a board',2,{ts:44,ph:104,e:6,lam:15,board:1}],
+         ['All the way down, heels flat, arms over feet',3,{ts:33,ph:113,e:10,lam:0}]],
+  build(p){const tau=squatTau(p),lam=p.lam||0,b=tau-p.e,o={th:180-p.ph,sh:180+p.ts,ft:lam,toe:-lam,ua:b,fa:b,ha:b};
+    return fk({tau,hd:tau*.4,n:o,f:o,an:['n',17]})},
+  roles:()=>({q:'w',gl:'w',c:'x',lt:'x',a:'s',e:'s',d:'s',t:'s',h:'s'}),
+  read:[['Knee',(f)=>READ.knee(f.n)],['Hip',(f)=>READ.hip(f,f.n)],['Ankle',(f)=>READ.ankle(f.n)]],
+  props(f,p,fl){const s=f.n,back=p.board?(()=>{const h=at(s.A,s.ft,[-6,8.4]);return board(h[0]-13,h[0]+10,fl,Math.max(2,fl-h[1]))})():'';
+    return [back,dowelEnd(lp(s.W,s.Hd,.45))]}
+};
+
+/* 2 · Step over. Near leg steps; hf hip lift, kf knee bend, df foot pulled up, lean trunk lean. */
+const CORD_X=38,CORD_H=52;
+const hurdle={id:'hurdle',title:'Step over',sides:true,sideWord:'stepping leg',shadow:30,
+  how:'Tie a cord (or band) between two chairs at the height of the bump just below your kneecap. Stand tall with your toes touching under the cord, dowel across your shoulders. Lift one leg over, touch the heel down, and come back.',
+  q:'How did the step go?',
+  ph:['Standing tall','Lifting the knee','Over the cord','Stepping back'],
+  rest:()=>({hf:0,kf:0,df:0,lean:0}),
+  picks:[['Touched the cord or lost my balance',1,{hf:68,kf:88,df:5,lean:8}],
+         ['Made it, but leaned or wobbled',2,{hf:90,kf:110,df:10,lean:14}],
+         ['Stepped over clean and stayed tall',3,{hf:95,kf:115,df:15,lean:0}]],
+  build(p){const tau=p.lean,H=[0,0],Sh=ad(H,58,tau),G=at(H,tau,[-10,-62]);const [ua,fa]=ik(Sh,G,37*.4,29*.5,1);
+    const arm={ua,fa,ha:fa,us:.4,fs:.5,hs:.5},th=180-p.hf,sh=th+p.kf;
+    return fk({tau,hd:tau*.3,n:{th,sh,ft:sh-180-p.df,...arm},f:{...STAND,...arm},an:['f',17]})},
+  roles:()=>({'n.q':'w','n.ta':'w','n.h':'x','n.gl':'x','f.gl':'s','f.q':'s','f.c':'s',a:'s',e:'s'}),
+  read:[['Hip',(f)=>READ.hip(f,f.n)],['Knee',(f)=>READ.knee(f.n)],['Lean',(f)=>f.tau]],
+  props(f,p,fl){return [`<line x1="${CORD_X}" y1="${fl}" x2="${CORD_X}" y2="${fl-CORD_H-8}" stroke="#55534c" stroke-width="2.4" stroke-linecap="round"/><circle cx="${CORD_X}" cy="${fl-CORD_H}" r="2.8" fill="#d8b04a"/>`,
+    dowelEnd(at(f.H,f.tau,[-10,-62]))]}
+};
+
+/* 3 · In-line lunge. Near leg in front, far leg behind, both feet on a board. d depth, lean trunk lean. */
+const LB=4,AF=[40,-LB-8],BB=[-15,-LB],KB=[30,-LB-5.5],H1=ad(KB,49,10);
+const [kb1]=ik(KB,BB,49,18.8,1),JB=ad(KB,49,kb1),FTB=dr(JB,BB)-115.2,H0=[4,-12-Math.sqrt(95*95-36*36)];
+const lunge={id:'lunge',title:'In-line lunge',sides:true,sideWord:'front leg',shadow:44,
+  how:'Stand on a board (or a straight floor line), one foot in front of the other, back toe to front heel about a shin-length apart. Hold the dowel upright along your back: top hand behind your neck, other hand at your low back. Lower the back knee to touch behind the front heel, then stand.',
+  q:'How did the lunge go?',
+  ph:['Standing tall','Lowering down','Knee down','Standing up'],
+  rest:p=>({d:0,lean:0,wob:p.wob||0}),
+  picks:[['Lost my balance',1,{d:.55,lean:20,wob:1}],
+         ['Leaned forward, the stick came off my back, or my knee didn\u2019t touch',2,{d:.8,lean:16,wob:0}],
+         ['Back knee touched behind the front heel and the stick stayed on my back',3,{d:1,lean:0,wob:0}]],
+  build(p){const e=p.d,H=lp(H0,H1,e),ft=FTB*e,Ab=[BB[0]-FIG.rS(ft,[17,8])[0],BB[1]-FIG.rS(ft,[17,8])[1]];
+    const [bt,bs]=ik(H,Ab,49,49,-1),[t2,s2]=ik(H,AF,49,49,-1),tau=p.lean,Sh=ad(H,58,tau);
+    const [na,nf]=ik(Sh,at(H,tau,[-15.5,-14]),37,29,1),[fa1,ff1]=ik(Sh,at(H,tau,[-11.5,-70]),37*.5,29*.6,1);
+    return fk({H,tau,hd:tau,n:{th:t2,sh:s2,ft:0,ua:na,fa:nf},f:{th:bt,sh:bs,ft,toe:-ft,ua:fa1,fa:ff1,us:.5,fs:.6,hs:.7}})},
+  roles:()=>({'n.q':'w','n.gl':'w','f.q':'x','f.c':'s','n.c':'s',a:'s',e:'s'}),
+  read:[['Front knee',(f)=>READ.knee(f.n)],['Back knee',(f)=>READ.knee(f.f)],['Lean',(f)=>f.tau]],
+  props(f,p,fl){const g1=at(f.H,f.tau,[-15.5,-14]);let a=at(f.H,f.tau,[-15.5,14]),b=at(f.H,f.tau,[-9.6,-100]);
+    if(p.lean>8){const up=FIG.ad(g1,86,p.lean*.25),dn=FIG.ad(g1,26,180+p.lean*.25);a=dn;b=up}
+    return [board(-48,64,fl,LB),stick(a,b)+(p.wob?wobble(f.H[0]+2,f.H[1]-6):'')]}
+};
+
+/* 4 · Shoulder reach. Near hand goes over the top, far hand comes up from below. g = fist gap in hand-lengths. */
+const HAND=19;
+function reachFists(g){const gl=g*HAND+9;return [[-16,-46-gl/2],[-16,-46+gl/2]]}
+const reach={id:'reach',title:'Shoulder reach',sides:true,sideWord:'top hand',shadow:30,link:'cshoulder',
+  how:'Make fists, thumbs inside. In one smooth move, reach one fist over your shoulder and down your back, and the other up from below. Don\u2019t creep them closer after. Have someone measure the gap with your hand: wrist crease to fingertip is one hand-length.',
+  q:'How close did your fists get?',
+  ph:['Arms down','Reaching','Hold','Arms down'],
+  rest:p=>({g:p.g,d:0}),
+  picks:[['Farther than 1\u00bd hand-lengths apart',1,{g:2.3,d:1}],
+         ['Within 1\u00bd hand-lengths',2,{g:1.3,d:1}],
+         ['Within one hand-length, or touching',3,{g:.5,d:1}]],
+  build(p){const H=[0,0],Sh=ad(H,58,0),[t1,t2]=reachFists(p.g),W1=[t1[0],t1[1]-6],W2=[t2[0],t2[1]+6];
+    const [a1,b1]=ik(Sh,W1,37,29,1),[a2,b2]=ik(Sh,W2,37,29,1),d=p.d,L=(x,y)=>la(x,y,d);
+    return fk({tau:0,hd:0,n:{...STAND,ua:L(180,a1),fa:L(180,b1),ha:180,hs:1-.45*d},f:{...STAND,ua:L(180,a2),fa:L(180,b2),ha:L(180,0),hs:1-.45*d},an:['n',17]})},
+  roles:()=>({lt:'x',pc:'x','n.tr':'x','n.d':'w','f.d':'x','f.bi':'x',a:'s',e:'s',t:'s'}),
+  read:[['Top arm',(f)=>READ.shoulder(f,f.n)],['Gap',(f,p)=>p.d<1?null:p.g,'hands']],
+  props(f,p){if(p.d<.98)return ['',''];const a=lp(f.n.W,f.n.Hd,.6),b=lp(f.f.W,f.f.Hd,.6);return ['',fist(a)+fist(b)+gap(a,b)]},
+  /* back view, one to one with the side view: every elbow, wrist and hand height is taken from the side
+     figure of the same frame, so the two pictures always line up. Only the side-to-side position is added. */
+  back(p,f){const S=FIG.BACK.SH,d=p.d,b=Math.sin(Math.PI*d),y=q=>S[1]+(q[1]-f.Sh[1]);
+    const top={E:[S[0]+3+8*b-8*d,y(f.n.E)],W:[(S[0]+4)*(1-d)+1*d+8*b,y(f.n.W)],Hd:[(S[0]+4)*(1-d)+1*d+6*b,y(f.n.Hd)]};
+    const bot={E:[-S[0]-3-5*d-4*b,y(f.f.E)],W:[(-S[0]-4)*(1-d)-1*d-3*b,y(f.f.W)],Hd:[(-S[0]-4)*(1-d)-1*d-2*b,y(f.f.Hd)]};
+    return {n:top,f:bot,sn:-24*d,sf:12*d,d}},
+  bprops(o,q){if(q.d<.98)return ['',''];const a=lp(o.n.W,o.n.Hd,.6),b=lp(o.f.W,o.f.Hd,.6);return ['',gap(a,b,'#1a1815')+fist(a)+fist(b)]}
+};
+
+/* Comfort check: hand on the opposite shoulder, lift the elbow. Links to the shoulder reach. */
+const cshoulder={id:'cshoulder',title:'Shoulder comfort check',check:true,sides:true,sideWord:'arm',shadow:30,links:'reach',
+  how:'Put one hand on the opposite shoulder. Keeping it there, lift that elbow as high as you can toward your forehead.',
+  q:'Did that cause pain?',ph:['Hand on shoulder','Lifting the elbow','Hold','Lowering'],
+  stills:['Hand on the opposite shoulder','Lift the elbow toward your forehead'],key:f=>f.n.E,
+  rest:()=>({e:0}),hold:{e:1},
+  build(p){const H=[0,0],Sh=ad(H,58,0),us=.9,ua=152+(58-152)*p.e,E=ad(Sh,37*us,ua),Wt=at(H,0,[7,-57]),fa=dr(E,Wt),fs=Math.max(.35,Math.min(1.1,ds(E,Wt)/29));
+    return fk({tau:0,hd:0,n:{...STAND,ua,fa,ha:fa+30,us,fs,hs:.55},f:{...STAND,...DOWN},an:['n',17]})},
+  roles:()=>({'n.d':'x',lt:'x',t:'s'}),
+  read:[['Elbow lift',(f)=>READ.shoulder(f,f.n)]],props:()=>['','']
+};
+
+/* 5 · Straight leg raise, lying on the back. Near leg lifts; a = lift angle from the floor. */
+const aslr={id:'aslr',title:'Straight leg raise',sides:true,sideWord:'lifting leg',shadow:80,
+  how:'Lie on your back, arms by your sides, palms up. Pull your toes toward you and lift one straight leg as high as you can while the other leg stays flat. A partner holds a dowel straight down from your ankle bone: where does it land on the other leg?',
+  q:'Where did the stick from your ankle land?',
+  ph:['Lying flat','Lifting the leg','Hold','Lowering'],
+  rest:()=>({a:0}),
+  picks:[['Below the other knee',1,{a:45}],['Between the knee and the middle of the thigh',2,{a:68}],['Above the middle of the thigh',3,{a:82}]],
+  build(p){const th=90-p.a,arm={ua:90,fa:90,ha:90};
+    return fk({H:[0,-12],tau:-90,hd:-90,n:{th,sh:th,ft:th-180-8,...arm},f:{th:90,sh:90,ft:-90,...arm}})},
+  roles:()=>({'n.h':'x','n.c':'x','n.q':'w','n.ta':'w','f.q':'s','f.gl':'s',a:'s'}),
+  read:[['Leg lift',(f)=>90-FIG.dr(f.H,f.n.K)],['Other hip',(f)=>READ.hip(f,f.f)]],
+  props(f,p,fl){const x=f.H[0],y=f.H[1]-11,A=f.n.A;
+    return ['',tick(x+24.5,y-4,y+3)+tick(x+49,y-4,y+3)+(p.a>4?stick([A[0],A[1]+4],[A[0],fl-1],2.6):'')]}
+};
+
+/* 6 · Push-up. Face down, toes tucked; the whole body should rise as one piece.
+   up 0..1, hx = hands forward of the shoulders (negative = beside the chest), knee = from the knees, k = how much the legs rise with the trunk. */
+function pushBody(at_,al){const th=-90-al,ft=90-al,B=[0,0],A=[B[0]-FIG.rS(ft,[17,8])[0],B[1]-FIG.rS(ft,[17,8])[1]],K=ad(A,49,th+180),H=ad(K,49,th+180);
+  const tau=90-at_;return {H,tau,Sh:ad(H,58,tau),th,ft}}
+/* knee push-up: knees on the floor, shins up behind, body straight from knee to head */
+function kneeBody(at_){const K=[0,-8.5],sh=-62,A=ad(K,49,sh),H=ad(K,49,90-at_),tau=90-at_;return {H,tau,Sh:ad(H,58,tau),th:-90-at_,sh,ft:sh-180}}
+/* Arms in the push-up family. Elbows always point back toward the feet and stay above the floor, never toward
+   the head. Lying down, the elbow points up toward the ceiling, so from the side the arm looks shorter:
+   if a full-length arm can't fit, it is shortened a little at a time (us/fs) until it does. */
+function pushArm(Sh,Wt){for(let k=1;k>=.42;k-=.04){let best=null,bs=1e9;
+    for(const s of [-1,1]){const [ua,fa]=ik(Sh,Wt,37*k,29*k,s),e=ad(Sh,37*k,ua),w=ad(e,29*k,fa);
+      const cr=(Wt[0]-Sh[0])*(e[1]-Sh[1])-(Wt[1]-Sh[1])*(e[0]-Sh[0]);if(e[1]>-3||cr<-1||ds(w,Wt)>1.5)continue;const sc=e[0]+e[1];if(sc<bs){bs=sc;best={ua,fa,ha:90,us:k,fs:k}}}
+    if(best)return best}
+  const [ua,fa]=ik(Sh,Wt,37,29,-1);return {ua,fa,ha:90}}
+function pushPose(p,maxL){const body=p.knee?(a,al)=>kneeBody(a):pushBody,b0=body(0,0),Wt=[b0.Sh[0]+p.hx,-3],L0=ds(b0.Sh,Wt),Lr=L0+((maxL||65.5)-L0)*p.up;
+  let lo=0,hi=75;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(ds(body(m,m*p.k).Sh,Wt)<Lr)lo=m;else hi=m}
+  const a=(lo+hi)/2,b=body(a,a*p.k),arm=pushArm(b.Sh,Wt),leg={th:b.th,sh:b.sh??b.th,ft:b.ft};
+  return fk({H:b.H,tau:b.tau,hd:b.tau,n:{...leg,...arm},f:{...leg,...arm}})}
+const push={id:'push',title:'Push-up',sides:false,shadow:70,link:'cpress',
+  how:'Lie face down, toes tucked, hands flat beside your chest, in line with your lower ribs. Push up so your whole body rises as one piece. If you can\u2019t, try once more from your knees.',
+  q:'How did the push-up go?',
+  ph:['Lying down','Pushing up','Up','Lowering'],
+  rest:p=>({...p,up:0}),
+  picks:[['My hips stayed down or my back sagged',1,{up:1,hx:-6,k:.08}],
+         ['Rose in one piece from my knees',2,{up:1,hx:-6,k:1,knee:1}],
+         ['Rose in one piece from my toes',3,{up:1,hx:-6,k:1}]],
+  build:p=>pushPose(p),
+  roles:()=>({tr:'w',pc:'w',d:'w',a:'s',e:'s',gl:'s',q:'s'}),
+  read:[['Body bend',(f)=>Math.abs(FIG.wrap(f.tau-(FIG.dr(f.f.K,f.H))))],['Elbow',(f)=>READ.elbow(f,f.n)]],
+  props:()=>['','']
+};
+const cpress={id:'cpress',title:'Press-up comfort check',check:true,sides:false,shadow:70,links:'push',
+  how:'Lie face down with your hands under your shoulders. Press your chest up, keeping your hips on the floor, so your back arches.',
+  q:'Did that cause pain?',ph:['Lying down','Pressing up','Hold','Lowering'],
+  stills:['Face down, hands under shoulders','Press the chest up, hips stay down'],key:f=>[f.N[0]+32,f.N[1]-2],
+  rest:()=>({up:0,hx:4,k:0}),hold:{up:1,hx:4,k:0},
+  build:p=>pushPose(p,65.98),
+  roles:()=>({a:'x',tr:'w',e:'s'}),read:[['Back arch',(f)=>90-f.tau]],props:()=>['','']
+};
+
+/* 7 · Hands-and-knees reach. Near arm always moves. m 0 = same-side leg, 1 = opposite leg.
+   x 0..1 reach out, 1..2 tuck elbow to knee; wob = lost balance. */
+const QH=[0,-55];
+function quadBase(tau){const Sh=ad(QH,58,tau),Wt=[Sh[0],-3],[ua,fa]=ik(Sh,Wt,37,29,1);return {Sh,arm:{ua,fa,ha:90},leg:{th:180,sh:270,ft:180}}}
+function meet(Sh,H){const d=ds(Sh,H),a=(37*37-49*49+d*d)/(2*d),h=Math.sqrt(Math.max(0,37*37-a*a)),m=lp(Sh,H,a/d),ux=(H[0]-Sh[0])/d,uy=(H[1]-Sh[1])/d;
+  const c1=[m[0]+h*uy,m[1]-h*ux],c2=[m[0]-h*uy,m[1]+h*ux];return c1[1]>c2[1]?c1:c2}
+const mixA=(a,b,t)=>{const o={};for(const k in b)o[k]=la(a[k]??b[k],b[k],t);return o};
+const rotary={id:'rotary',title:'Hands-and-knees reach',sides:true,sideWord:'reaching arm',shadow:60,link:'crock',
+  how:'On hands and knees over a board (or floor line): hands under shoulders, knees under hips. Reach one arm forward and the same-side leg back, then draw elbow to knee under you. If you can\u2019t, try the opposite arm and leg.',
+  q:'How did the reach go?',
+  ph:['Hands and knees','Reaching out','Elbow to knee','Back down'],
+  rest:p=>({m:p.m,x:0,wob:p.wob}),
+  picks:[['Opposite arm and leg: lost my balance or couldn\u2019t touch',1,{m:1,x:.8,wob:1}],
+         ['Opposite arm and leg: reached out and touched, steady',2,{m:1,x:2,wob:0}],
+         ['Same-side arm and leg: reached out and touched, steady',3,{m:0,x:2,wob:0}]],
+  build(p){const tau=76-8*p.wob*Math.min(1,p.x),b=quadBase(tau),M=meet(b.Sh,QH);
+    const ext={arm:{ua:82,fa:82,ha:82,fs:1,hs:1},leg:{th:270,sh:270,ft:90}},tk={arm:{ua:dr(b.Sh,M),fa:dr(b.Sh,M)-66,ha:dr(b.Sh,M)-86,fs:.72,hs:.6},leg:{th:dr(QH,M),sh:dr(QH,M)+130,ft:dr(QH,M)+40}};
+    const x=Math.min(p.x,p.wob?.8:2),mv=k=>x<=1?mixA(b[k],ext[k],x*(p.wob?.75:1)):mixA(ext[k],tk[k],x-1);
+    const arm=mv('arm'),leg=mv('leg');
+    return fk({H:QH,tau,hd:tau+10,n:{...(p.m?b.leg:leg),...arm},f:{...(p.m?leg:b.leg),...b.arm}})},
+  roles:p=>{const L=p.m?'f':'n';return {a:'w',e:'w','n.d':'w',[L+'.gl']:'w',[L+'.h']:'w','f.d':'s','f.tr':'s',[(p.m?'n':'f')+'.q']:'s'}},
+  read:[['Arm reach',(f)=>Math.abs(FIG.wrap(180-FIG.dr(f.Sh,f.n.E)))],['Back',(f)=>90-f.tau]],
+  props(f,p,fl){return [board(-4,f.Sh[0]+4,fl,4),p.wob&&p.x>.3?wobble(f.H[0]+30,f.H[1]-18):'']}
+};
+const crock={id:'crock',title:'Rock-back comfort check',check:true,sides:false,shadow:60,links:'rotary',
+  how:'On hands and knees, rock back so your hips sit toward your heels and your chest comes down toward your thighs. Keep your hands where they are.',
+  q:'Did that cause pain?',ph:['Hands and knees','Rocking back','Hold','Coming forward'],
+  stills:['Hands and knees','Sit the hips back toward the heels'],key:f=>f.H,
+  rest:()=>({r:0}),hold:{r:1},
+  build(p){const K=[0,-6],H=ad(K,49,-60*p.r),tau=76+8*p.r,Sh=ad(H,58,tau),Wt=[ad(QH,58,76)[0],-3],[ua,fa]=ik(Sh,Wt,37,29,-1),arm={ua,fa,ha:90},leg={th:dr(H,K),sh:270,ft:180};
+    return fk({H,tau,hd:tau+30*p.r,n:{...leg,...arm},f:{...leg,...arm}})},
+  roles:()=>({e:'x',gl:'x',q:'x',lt:'x'}),read:[['Hip bend',(f)=>READ.hip(f,f.n)]],props:()=>['','']
+};
+return [squat,hurdle,lunge,reach,cshoulder,aslr,push,cpress,rotary,crock];
+})();
+
+/* ---------- Page ---------- */
+(()=>{
+document.body.insertAdjacentHTML('afterbegin',FIG.DEFS);
+/* LAYERS: true brings back the Skin / Muscle / Bone slider (muscle roles and bones are all still in engine.js). */
+const LAYERS=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mixP=(a,b,t)=>{const o={};for(const k in b)o[k]=typeof b[k]==='number'?(a[k]??b[k])+(b[k]-(a[k]??b[k]))*t:b[k];return o};
+const PLAY='<path d="M3 1.5v13l11-6.5z"/>',PAUSE='<path d="M3 1.5h3.6v13H3zM9.4 1.5H13v13H9.4z"/>';
+const TESTS=MOVES.filter(m=>!m.check),CHECKS=MOVES.filter(m=>m.check);
+const SIDES=[['R','Right'],['L','Left']];
+/* state: per move, per side ('R','L' or 'one'): pick index; pain per move; skip per move */
+const ST={};MOVES.forEach(m=>ST[m.id]={pick:{},pain:null,where:'',skip:false});
+
+/* ---------- build the sections ---------- */
+let num=0;
+/* comfort checks: two still pictures, start and hold, with a one-line cue under each (no animation) */
+const stillHtml=m=>`<div class="stage">
+  <div class="st-top"><span class="st-lab">Start, then hold</span></div>
+  <div class="views stills"><figure><svg class="fig2 big" role="img" aria-label="Start: ${esc(m.stills[0])}"></svg><figcaption><b>1</b> ${esc(m.stills[0])}</figcaption></figure>
+  <figure><svg class="fig2 big hold" role="img" aria-label="Hold: ${esc(m.stills[1])}"></svg><figcaption><b>2</b> ${esc(m.stills[1])}</figcaption></figure></div>
+  <div class="read">${m.read.map(r=>`<span>${r[0]} <b>–</b></span>`).join('')}</div>
+</div>`;
+const stageHtml=m=>m.check&&m.stills?stillHtml(m):`<div class="stage">
+  <div class="st-top"><span class="st-lab">Watch the full move</span><span class="phase" aria-live="off"></span></div>
+  ${m.back?`<div class="views"><figure><svg class="fig2 big" role="img" aria-label="Animated side view: ${esc(m.title)}"></svg><figcaption>Side</figcaption></figure><figure><svg class="fig2 big back" role="img" aria-label="Animated back view, moving with the side view: ${esc(m.title)}"></svg><figcaption>Back</figcaption></figure></div>`
+  :`<svg class="fig2 big" role="img" aria-label="Animated side view: ${esc(m.title)}"></svg>`}
+  <div class="read">${m.read.map(r=>`<span>${r[0]} <b>–</b></span>`).join('')}</div>
+  <div class="ctrl">
+    <button type="button" class="play" aria-label="Pause"><svg viewBox="0 0 16 16">${PAUSE}</svg></button>
+    ${LAYERS?`<div class="lyr"><input type="range" min="0" max="2" step="0.01" value="0" aria-label="Body layer: skin, muscle or bone">
+      <div class="stops"><button type="button" data-v="0" class="on">Skin</button><button type="button" data-v="1">Muscle</button><button type="button" data-v="2">Bone</button></div></div>`:''}
+  </div>
+  ${LAYERS?`<p class="legend">Slide to see what\u2019s moving under the skin.</p>`:''}
+</div>`;
+const sideTabs=m=>m.sides?`<div class="sides" role="group" aria-label="Which side"><span class="lab">Side (${m.sideWord}):</span>${SIDES.map(([k,w],i)=>`<button type="button" class="chip side" data-side="${k}" aria-pressed="${i?'false':'true'}">${w}<span class="sd" data-sd="${k}"></span></button>`).join('')}</div>`:'';
+$('#moves').innerHTML=MOVES.map(m=>{const head=m.check?`<span class="num">Comfort check</span><br>`:`<span class="num">${++num}.</span> `;
+  return `<section class="move${m.check?' check':''}" id="m-${m.id}" data-id="${m.id}">
+  <h2>${head}${esc(m.title)}</h2>
+  <p class="how">${esc(m.how)}</p>
+  ${sideTabs(m)}
+  ${stageHtml(m)}
+  <p class="q">${esc(m.q)}${m.sides?` <span class="qs"></span>`:''}</p>
+  ${m.check?`<div class="row" role="group" aria-label="${esc(m.q)}"><button type="button" class="chip" data-pain="no" aria-pressed="false">No</button><button type="button" class="chip yes" data-pain="yes" aria-pressed="false">Yes, it hurt</button></div>`
+  :`<div class="opts" role="group" aria-label="${esc(m.q)}">${m.picks.map((o,j)=>`<button type="button" class="opt" data-i="${j}" aria-pressed="false"><svg class="fig2 mini" aria-hidden="true"></svg><span>${esc(o[0])}</span></button>`).join('')}</div>
+  <button type="button" class="skip" aria-pressed="false">Skip this one, I\u2019d rather try it with my trainer</button>
+  <div class="row" role="group" aria-label="Pain"><span class="lab">Did anything hurt?</span><button type="button" class="chip" data-pain="no" aria-pressed="false">No</button><button type="button" class="chip yes" data-pain="yes" aria-pressed="false">Yes</button></div>`}
+  <div class="pain" hidden><textarea placeholder="Where did you feel it, and what did it feel like?" aria-label="Where did it hurt"></textarea><p>Thanks for telling us. Your trainer will check this with you in person.</p></div>
+</section>`}).join('');
+
+/* ---------- figures ---------- */
+const box=(m)=>{const b=m.wr.getBBox(),t=m.wr.transform.baseVal.consolidate(),e=t?t.matrix.e:0,f=t?t.matrix.f:0;return [b.x+e,b.y+f,b.x+b.width+e,b.y+b.height+f]};
+const fit=(svg,bs,pad=8)=>{const x0=Math.min(...bs.map(b=>b[0]))-pad,y0=Math.min(...bs.map(b=>b[1]))-pad,x1=Math.max(...bs.map(b=>b[2]))+pad,y1=Math.max(...bs.map(b=>b[3]))+pad*.6;
+  svg.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1-x0).toFixed(1)} ${(y1-y0).toFixed(1)}`)};
+/* side and back share one scale and one floor line, each centred in its half */
+function fitPair(a,ba,b,bb,pad){const ext=bs=>[Math.min(...bs.map(x=>x[0])),Math.min(...bs.map(x=>x[1])),Math.max(...bs.map(x=>x[2])),Math.max(...bs.map(x=>x[3]))];
+  const A=ext(ba),B=ext(bb),y0=Math.min(A[1],B[1])-pad,y1=Math.max(A[3],B[3])+pad*.6,w=Math.max(A[2]-A[0],B[2]-B[0])+2*pad;
+  for(const [s,E] of [[a,A],[b,B]]){const cx=(E[0]+E[2])/2;s.setAttribute('viewBox',`${(cx-w/2).toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${(y1-y0).toFixed(1)}`)}}
+function draw(m,fg,p,k){const f=m.build(p);FIG.pose(fg,f);
+  const [b,fr]=m.props(f,p,-f.dy);fg.pb.innerHTML=b;fg.pf.innerHTML=fr;
+  fg.shadow.setAttribute('cx',(f.H[0]+f.dx).toFixed(1));fg.shadow.setAttribute('rx',m.shadow);
+  if(k!=null&&fg.mus.length)FIG.roles(fg,m.roles(p),k);
+  if(fg.back)drawB(m,fg.back,p,k,f);return f}
+/* back view: posed from the very same p as the side view, so the two always match */
+function drawB(m,bg,p,k,f){const q=m.back(p,f||m.build(p)),o=FIG.BACK.pose(bg,q),[b,fr]=m.bprops(o,q);bg.pb.innerHTML=b;bg.pf.innerHTML=fr;
+  if(k!=null&&bg.mus.length)FIG.roles(bg,m.roles(p),k)}
+const STAGES={};
+/* gold arrow on the hold picture: from where the key joint started to where it ends up, bowed away from the body */
+function moveArrow(m,f0,f1){const k0=m.key(f0),k1=m.key(f1),a=[k0[0]+f0.dx-f1.dx,k0[1]+f0.dy-f1.dy],b=k1,
+  mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,c=[(f1.H[0]+f1.Sh[0])/2,(f1.H[1]+f1.Sh[1])/2],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  let nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;if((mx-c[0])*nx+(my-c[1])*ny<0){nx=-nx;ny=-ny}
+  const q=[mx+nx*L*.35,my+ny*L*.35],ang=Math.atan2(b[1]-q[1],b[0]-q[0]),h=5,
+    w1=[b[0]-h*Math.cos(ang-.5),b[1]-h*Math.sin(ang-.5)],w2=[b[0]-h*Math.cos(ang+.5),b[1]-h*Math.sin(ang+.5)],r=v=>v.toFixed(1);
+  return `<path d="M${r(a[0])} ${r(a[1])} Q${r(q[0])} ${r(q[1])} ${r(b[0])} ${r(b[1])}" fill="none" stroke="#d8b04a" stroke-width="1.8" stroke-dasharray="3 2.4" stroke-linecap="round"/><circle cx="${r(a[0])}" cy="${r(a[1])}" r="2" fill="#d8b04a"/><path d="M${r(w1[0])} ${r(w1[1])} L${r(b[0])} ${r(b[1])} L${r(w2[0])} ${r(w2[1])}" fill="none" stroke="#d8b04a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`}
+MOVES.forEach(m=>{
+  if(m.check&&m.stills){const sec=$('#m-'+m.id),s0=$('svg.big',sec),s1=$('svg.hold',sec),g0=FIG.make(s0,true),g1=FIG.make(s1,true);
+    const f0=draw(m,g0,m.rest(m.hold)),f1=draw(m,g1,m.hold);
+    g1.pf.insertAdjacentHTML('beforeend',moveArrow(m,f0,f1));
+    fitPair(s0,[box(g0)],s1,[box(g1)],10);
+    const rd=$$('.read b',sec);m.read.forEach((r,j)=>{rd[j].textContent=Math.round(r[1](f1,m.hold))+'\u00b0'});
+    const noop=()=>{};STAGES[m.id]={m,sec,svg:s0,fg:g0,side:m.sides?'R':'one',target:m.hold,frame:noop,setPlay:noop,setLayer:noop,go:noop,lab:$('.st-lab',sec)};return}
+  const sec=$('#m-'+m.id),svg=$('svg.big',sec),fg=FIG.make(svg,!LAYERS),targets=m.check?[m.hold]:m.picks.map(o=>o[2]);
+  const bsvg=m.back?$('svg.back',sec):null;if(bsvg)fg.back=FIG.BACK.make(bsvg,!LAYERS);
+  /* frame the whole movement once, from every pick */
+  const bs=[],bb=[];targets.forEach(t=>{[0,.5,1].forEach(d=>{draw(m,fg,mixP(m.rest(t),t,d));bs.push(box(fg));if(bsvg)bb.push(box(fg.back))})});if(bsvg)fitPair(svg,bs,bsvg,bb,10);else fit(svg,bs,10);
+  /* the picture choices */
+  /* moves with a back view show the choices from behind, where the difference is easiest to see */
+  if(!m.check){const minis=$$('svg.mini',sec),mb=[];minis.forEach((s,j)=>{if(m.back){const g=FIG.BACK.make(s,true);drawB(m,g,m.picks[j][2]);mb.push(box(g))}else{const g=FIG.make(s,true);draw(m,g,m.picks[j][2]);mb.push(box(g))}});if(m.back)minis.forEach(s=>{s.setAttribute('viewBox','-46 -208 92 96');s.classList.add('crop')});else minis.forEach(s=>fit(s,mb,6))}
+  const S={m,sec,svg,fg,target:targets[targets.length-1],side:m.sides?'R':'one',t:reduce?.5:0,playing:!reduce,visible:false,last:0,
+    lab:$('.st-lab',sec),ph:$('.phase',sec),rd:$$('.read b',sec),btn:$('.play',sec),range:$('.lyr input',sec),stops:$$('.lyr .stops button',sec),legend:$('.legend',sec)};
+  STAGES[m.id]=S;
+  /* comfort checks are one held position: shown as a two-picture flip (start, hold) instead of full motion */
+  S.frame=tt=>{let d,i;if(m.check){d=tt<.5?0:1;i=d?2:0}else if(tt<.1){d=0;i=0}else if(tt<.45){d=ease((tt-.1)/.35);i=1}else if(tt<.6){d=1;i=2}else if(tt<.95){d=1-ease((tt-.6)/.35);i=3}else{d=0;i=0}
+    const p=mixP(m.rest(S.target),S.target,d),f=draw(m,fg,p,.25+.75*d);S.ph.textContent=m.ph[i];
+    m.read.forEach((r,j)=>{const v=r[1](f,p);S.rd[j].textContent=v==null?'–':r[2]?`${(+v).toFixed(1)}`.replace(/\.0$/,'')+' '+r[2]:Math.round(v)+'\u00b0'})};
+  S.loop=now=>{if(!S.playing||!S.visible){S.last=0;S.raf=0;return}if(S.last)S.t=(S.t+(now-S.last)/4200)%1;S.last=now;S.frame(S.t);S.raf=requestAnimationFrame(S.loop)};
+  S.go=()=>{if(S.playing&&S.visible&&!S.raf){S.last=0;S.raf=requestAnimationFrame(S.loop)}};
+  S.setPlay=p=>{S.playing=p;S.btn.innerHTML=`<svg viewBox="0 0 16 16">${p?PAUSE:PLAY}</svg>`;S.btn.setAttribute('aria-label',p?'Pause':'Play');S.go()};
+  S.btn.onclick=()=>S.setPlay(!S.playing);
+  if(LAYERS){
+  S.setLayer=v=>{const cl=x=>Math.max(0,Math.min(1,x)),sts=[svg,bsvg].filter(Boolean).map(e=>e.style),os=v<1?1-v*v:0,og=cl(v)*.9,omo=v<1?v:2-v,omw=v<1?v:1-.6*(v-1),ono=v<=1?1:cl(2-v)*.25;
+    [['--os',os],['--og',og],['--omo',omo],['--omw',omw],['--ob',cl(v-1)],['--ono',ono]].forEach(([k,x])=>sts.forEach(st=>st.setProperty(k,x.toFixed(3))));
+    const near=Math.round(v);S.stops.forEach(b=>b.classList.toggle('on',+b.dataset.v===near));
+    S.legend.innerHTML=v<.5?'Slide to see what\u2019s moving under the skin.':v<1.5?'<i class="w"></i>Working <i class="s"></i>Steadying <i class="x"></i>Stretching':'Bones are the levers. The coloured muscles pull on them.'};
+  S.range.addEventListener('input',()=>S.setLayer(+S.range.value));
+  let tw=0;S.stops.forEach(b=>b.addEventListener('click',()=>{const from=+S.range.value,to=+b.dataset.v,t0=performance.now();cancelAnimationFrame(tw);
+    const step=now=>{const t=Math.min(1,(now-t0)/450),e=t<.5?2*t*t:1-2*(1-t)*(1-t);S.range.value=from+(to-from)*e;S.setLayer(+S.range.value);if(t<1)tw=requestAnimationFrame(step)};tw=requestAnimationFrame(step)}));
+  }
+  new IntersectionObserver(es=>{S.visible=es[0].isIntersecting;S.go()}).observe(svg);
+  if(LAYERS)S.setLayer(0);S.frame(S.t);S.setPlay(S.playing);
+});
+function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+
+/* ---------- answers ---------- */
+function paintSection(id){const m=MOVES.find(x=>x.id===id),S=STAGES[id],st=ST[id],sec=S.sec,sd=S.side;
+  sec.classList.toggle('mirror',sd==='L');
+  $$('.side',sec).forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===sd?'true':'false'));
+  $$('.sd',sec).forEach(e=>{const k=e.dataset.sd,v=m.check?st.pick[k]:st.pick[k];e.textContent=v==null?'':m.check?(v?' · hurt':' · ok'):' · done'});
+  if(m.sides)$('.qs',sec).textContent=`(${sd==='R'?'right':'left'} side)`;
+  if(m.check){const v=st.pick[sd];$$('[data-pain]',sec).forEach(b=>b.setAttribute('aria-pressed',v==null?'false':String((b.dataset.pain==='yes')===v)));
+    $('.pain',sec).hidden=!Object.values(st.pick).some(Boolean)}
+  else{const v=st.pick[sd];$$('.opt',sec).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===v)));
+    $('.skip',sec).setAttribute('aria-pressed',String(st.skip));
+    $$('[data-pain]',sec).forEach(b=>b.setAttribute('aria-pressed',st.pain==null?'false':String((b.dataset.pain==='yes')===(st.pain==='yes'))));
+    $('.pain',sec).hidden=st.pain!=='yes'}
+}
+$('#moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const sec=b.closest('.move');if(!sec)return;
+  const id=sec.dataset.id,m=MOVES.find(x=>x.id===id),S=STAGES[id],st=ST[id];
+  if(b.classList.contains('side')){S.side=b.dataset.side;const v=st.pick[S.side];if(!m.check&&v!=null){S.target=m.picks[v][2]}paintSection(id);return}
+  if(b.classList.contains('opt')){const i=+b.dataset.i;st.pick[S.side]=i;st.skip=false;S.target=m.picks[i][2];S.lab.textContent='Your pick: '+m.picks[i][0];S.t=.1;if(!S.playing)S.frame(.5);
+    if(m.sides&&S.side==='R'&&st.pick.L==null)setTimeout(()=>{S.side='L';paintSection(id);S.lab.textContent='Now try your left side';},700);
+    paintSection(id);return}
+  if(b.classList.contains('skip')){st.skip=!st.skip;if(st.skip)st.pick={};paintSection(id);return}
+  if(b.dataset.pain){if(m.check){st.pick[S.side]=b.dataset.pain==='yes';if(m.sides&&S.side==='R'&&st.pick.L==null)setTimeout(()=>{S.side='L';paintSection(id)},500)}else st.pain=b.dataset.pain;paintSection(id)}
+});
+$('#moves').addEventListener('input',e=>{if(e.target.tagName!=='TEXTAREA')return;ST[e.target.closest('.move').dataset.id].where=e.target.value});
+MOVES.forEach(m=>paintSection(m.id));
+
+/* ---------- scores ---------- */
+const LABEL={3:'Full range, smooth',2:'Getting there',1:'Room to build',0:'Felt pain: check with your trainer'};
+function score(m){const st=ST[m.id];if(st.skip)return {s:null,why:'skipped'};
+  const sides=m.sides?['R','L']:['one'],v=sides.map(k=>st.pick[k]==null?null:m.picks[st.pick[k]][1]);
+  const chk=m.link&&ST[m.link],chkPain=chk&&Object.values(chk.pick).some(Boolean);
+  if(st.pain==='yes'||chkPain)return {s:0,sides:v,why:st.pain==='yes'?'pain during the move':'pain on the comfort check'};
+  if(v.some(x=>x==null))return {s:null,sides:v,why:v.every(x=>x==null)?'not done yet':'one side not done yet'};
+  return {s:Math.min(...v),sides:v}}
+function snapshot(){const r={v:1,d:new Date().toISOString().slice(0,10),t:{},c:{}};
+  TESTS.forEach(m=>{const s=score(m);r.t[m.id]=[s.s,...(s.sides||[])]});
+  CHECKS.forEach(m=>{r.c[m.id]=m.sides?['R','L'].map(k=>ST[m.id].pick[k]??null):[ST[m.id].pick.one??null]});
+  r.p=MOVES.filter(m=>ST[m.id].where.trim()).map(m=>[m.id,ST[m.id].where.trim().slice(0,200)]);return r}
+const total=r=>{let s=0,n=0;TESTS.forEach(m=>{const v=r.t[m.id]?.[0];if(v!=null){s+=v;n++}});return {s,n}};
+function render(r,prev,name){
+  const T=total(r),rows=TESTS.map(m=>{const a=r.t[m.id]||[null],v=a[0],sd=m.sides&&a[1]!=null&&a[2]!=null&&a[1]!==a[2];
+    const was=prev&&prev.t[m.id]?prev.t[m.id][0]:undefined;
+    return `<tr><th scope="row">${esc(m.title)}</th><td class="sc">${v==null?'<span class="mut">–</span>':`<b>${v}</b><span class="mut">/3</span>`}${prev&&was!=null&&v!=null&&v!==was?` <span class="${v>was?'up':'dn'}" aria-label="${v>was?'up':'down'} from ${was}">${v>was?'\u2191':'\u2193'}</span>`:''}</td>
+      <td>${v==null?'<span class="mut">Not scored</span>':esc(LABEL[v])}${m.sides&&a[1]!=null&&a[2]!=null?`<div class="mut">Right ${a[1]} · Left ${a[2]}${sd?' <span class="flag">sides differ</span>':''}</div>`:''}</td>
+      ${prev?`<td class="sc">${was==null?'<span class="mut">–</span>':was}</td>`:''}</tr>`}).join('');
+  const pains=[...TESTS.filter(m=>(r.t[m.id]||[])[0]===0).map(m=>m.title),...CHECKS.filter(m=>(r.c[m.id]||[]).some(Boolean)).map(m=>m.title+(m.sides?` (${['right','left'].filter((_,i)=>r.c[m.id][i]).join(' and ')})`:''))];
+  const PT=prev?total(prev):null;
+  return `<div class="tot"><span class="big">${T.s}</span><span class="of">out of ${T.n*3}${T.n<7?` <span class="mut">(${7-T.n} move${7-T.n>1?'s':''} still to do; the full check is out of 21)</span>`:''}</span></div>
+    ${PT?`<p class="cmp">Last time (${esc(prev.d)}): <b>${PT.s}</b> out of ${PT.n*3}. ${T.s>PT.s&&T.n>=PT.n?'That\u2019s progress from your training.':'Every check gives your trainer a fresh starting point.'}</p>`:'<p class="cmp">This is your starting point. Your trainer builds from here, and a retake shows the change.</p>'}
+    <table class="rt"><thead><tr><th scope="col">Move</th><th scope="col">Now</th><th scope="col">What it means</th>${prev?'<th scope="col">Then</th>':''}</tr></thead><tbody>${rows}</tbody></table>
+    ${pains.length?`<div class="painlist"><b>Pain to talk about:</b> ${pains.map(esc).join(', ')}.${(r.p||[]).length?`<ul>${r.p.map(([id,w])=>`<li>${esc((MOVES.find(m=>m.id===id)||{}).title||id)}: ${esc(w)}</li>`).join('')}</ul>`:''}</div>`:''}`;
+}
+const KEY='bcf-movement-self-check';
+const store=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
+const nm=()=>$('#r-name').value.trim();
+const enc=r=>'BCF1.'+btoa(unescape(encodeURIComponent(JSON.stringify(r)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=c=>{c=c.trim().replace(/^BCF1\./,'').replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(c))))};
+function textFor(r,name){const T=total(r),lines=[`Brolic City Fitness · Movement self-check${name?' · '+name:''} · ${r.d}`,`Total: ${T.s} out of ${T.n*3}${T.n<7?` (${7-T.n} not scored)`:''}`];
+  TESTS.forEach(m=>{const a=r.t[m.id]||[null];lines.push(`${m.title}: ${a[0]==null?'not scored':a[0]+'/3'}${m.sides&&a[1]!=null&&a[2]!=null?` (R ${a[1]}, L ${a[2]}${a[1]!==a[2]?', sides differ':''})`:''}`)});
+  const pc=CHECKS.filter(m=>(r.c[m.id]||[]).some(Boolean)).map(m=>m.title);if(pc.length)lines.push('Pain on: '+pc.join(', '));
+  (r.p||[]).forEach(([id,w])=>lines.push(`Notes (${id}): ${w}`));lines.push('Result code: '+enc({...r,n:name}));return lines.join('\n')}
+function show(){const r=snapshot(),name=nm(),list=(store()[name.toLowerCase()]||[]),prev=list.length?list[list.length-1]:null;
+  $('#r-out').innerHTML=render(r,prev,name);$('#r-out').hidden=false;$('#r-acts').hidden=false;return r}
+$('#r-show').onclick=()=>{show();$('#r-out').focus()};
+$('#r-save').onclick=()=>{const name=nm(),msg=$('#r-msg');if(!name){msg.textContent='Add your first name to save on this phone.';$('#r-name').focus();return}
+  const r=show(),all=store(),k=name.toLowerCase();(all[k]=all[k]||[]).push(r);try{localStorage.setItem(KEY,JSON.stringify(all));msg.textContent=`Saved on this phone for ${name}. Next time, type the same name to see then vs now.`}catch(e){msg.textContent='This phone wouldn\u2019t let the page save. Use Copy for my trainer instead.'}};
+$('#r-copy').onclick=async()=>{const t=textFor(snapshot(),nm()),msg=$('#r-msg');try{await navigator.clipboard.writeText(t);msg.textContent='Copied. Paste it in a text or email to your trainer.'}
+  catch(e){const ta=$('#r-copytext');ta.hidden=false;ta.value=t;ta.select();msg.textContent='Press and hold to copy this text.'}};
+$('#p-go').onclick=()=>{const out=$('#p-out');try{const r=dec($('#p-code').value);out.innerHTML=`<p class="cmp"><b>${esc(r.n||'Patron')}</b>, ${esc(r.d||'')}</p>`+render(r,null,r.n)}catch(e){out.innerHTML='<p class="mut">That code didn\u2019t work. Check it was copied in full, starting with BCF1.</p>'}out.hidden=false};
+
+/* ---------- angle reference ---------- */
+$('#ref-body').innerHTML=TESTS.map(m=>`<tr><th scope="row" colspan="2">${esc(m.title)}</th></tr>`+m.picks.map(o=>{const f=m.build(o[2]);
+  return `<tr><td>${esc(o[0])} <span class="mut">(${o[1]})</span></td><td>${m.read.map(r=>{const v=r[1](f,o[2]);return v==null?'':`${r[0]} ${r[2]?(+v).toFixed(1)+' '+r[2]:Math.round(v)+'\u00b0'}`}).filter(Boolean).join(' · ')}</td></tr>`}).join('')).join('');
+
+window.__msc={STAGES,ST,show,frame:(id,x,i,side)=>{const S=STAGES[id],m=S.m;if(i!=null)S.target=m.check?m.hold:m.picks[i][2];if(side){S.side=side;paintSection(id)}S.setPlay(false);S.frame(x)},layer:(id,v)=>{if(!LAYERS)return;STAGES[id].range.value=v;STAGES[id].setLayer(v)}};
+})();
+
+</script>
+</body></html>
