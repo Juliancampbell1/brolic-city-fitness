@@ -269,6 +269,7 @@ body:has(.signin) .appfoot p{max-width:520px;margin:0 auto}
 <footer class="appfoot"><p>The Brolic City Fitness app simplifies fitness information, gives trainers a place to share fitness tasks with their patrons, and helps patrons stay accountable. Its content is general information checked by a BCF trainer. It is not medical advice and does not replace your doctor; check with your doctor before starting a new exercise program, and stop if anything hurts.</p></footer>
 
 <script src="bodymap.js"></script>
+<script src="sample.js"></script>
 <script>
 /* ---------- Settings ---------- */
 const SUPABASE_URL = 'https://vgtsrnxrnejqspfayuic.supabase.co';
@@ -284,7 +285,9 @@ try {
   if (fromLink) localStorage.setItem(KEY_STORE, fromLink);
   TRAINER_KEY = fromLink || localStorage.getItem(KEY_STORE) || '';
 } catch { TRAINER_KEY = new URLSearchParams(location.hash.slice(1)).get('k') || ''; }
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY,
+/* index.html?sample opens a made-up client: no database, no trainer key, nothing saved or sent */
+const SAMPLE = new URLSearchParams(location.search).has('sample');
+const sb = SAMPLE ? bcfSample() : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY,
   TRAINER_KEY ? { global: { headers: { 'x-trainer-key': TRAINER_KEY } } } : {});
 const app = document.getElementById('app');
 const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -1087,7 +1090,8 @@ function trainerActivitySheet(){
 /* ---------- Start ---------- */
 const params = new URLSearchParams(location.search);
 P.token = params.get('p');
-if (P.token) { document.title = BUSINESS; patronLoad(); } else { trainerStart(); }
+if (SAMPLE) { P.token = 'sample'; document.title = 'Sample plan | ' + BUSINESS; bcfSampleBar(); patronLoad(); }
+else if (P.token) { document.title = BUSINESS; patronLoad(); } else { trainerStart(); }
 </script>
 </body>
 </html>
