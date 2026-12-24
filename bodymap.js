@@ -55,11 +55,11 @@
     'standing-cable-leg-curl':'ham','lying-band-leg-curl':'ham','machine-leg-curl':'ham',
     'cable-goblet-squat':'squat','seated-cable-leg-extension':'quad','seated-band-leg-extension':'quad','machine-leg-extension':'quad',
     'bodyweight-calf-raise':'calf','dumbbell-calf-raise':'calf','leg-press-calf-raise':'calf',
-    'wall-tibialis-raise':'tib','band-tibialis-raise':'tib'
+    'wall-tibialis-raise':'tib','cable-tibialis-raise':'tib','band-tibialis-raise':'tib'
   };
   // links that were renamed or retired keep working
   var ALIAS = { 'dumbbell-leg-curl':'machine-leg-curl', 'seated-dumbbell-leg-extension':'machine-leg-extension',
-    'seated-dumbbell-tibialis-raise':'wall-tibialis-raise', 'cable-tibialis-raise':'band-tibialis-raise',
+    'seated-dumbbell-tibialis-raise':'wall-tibialis-raise',
     'standing-band-leg-curl':'lying-band-leg-curl' };
   var STYLE = {
     w: 'fill="#FF8A3D" stroke="#fff1e6" stroke-width="1.1"',
