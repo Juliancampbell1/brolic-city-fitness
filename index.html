@@ -116,28 +116,31 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 /* muscles targeted thumbnail (bodymap.js) */
 .mtbox{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1f1f1f;color:#fff;border-radius:16px;padding:10px 16px;margin-bottom:12px;text-decoration:none;font-weight:700;font-size:17px;min-height:56px}
 .mtbox .bcfmap{width:96px;height:auto;flex-shrink:0}
-/* patron exercise row with See how */
-.exitem{display:flex;align-items:stretch;gap:8px}
-.tick{flex:0 0 auto;width:48px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;cursor:pointer}
-.tick svg{width:24px;height:24px;fill:none;stroke:transparent;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.tick[aria-pressed=true]{background:var(--orange);border-color:var(--orange)}
-.tick[aria-pressed=true] svg{stroke:#111}
+/* patron daily list: one calm card per exercise (tick, name, See how on one line) */
+.dayrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.dayrow .dayhead{margin:0;font-size:clamp(18px,5.7vw,22px)}
+.textlink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.weeknote{margin:2px 0 0;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.prog{display:flex;align-items:center;gap:12px;margin:10px 0 14px;min-height:20px}
+.prog .bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;border-radius:8px;background:var(--orange)}
+.tickhint{margin:0;font-size:14px;color:var(--muted)}
+.exitem{display:flex;align-items:center;background:var(--card);border-radius:18px;padding:10px 12px 10px 6px}
+.exitem .item{flex:1 1 auto;min-width:0;width:auto;min-height:48px;padding:2px 10px 2px 6px;background:none;border-radius:10px;overflow-wrap:anywhere}
+.exitem .item .t{line-height:1.25}
+.exitem.done .item .t{color:var(--muted)}
+.item.act.logged{border-radius:18px;padding-left:25px;gap:25px;overflow-wrap:anywhere}
+.tick{flex:none;width:48px;height:48px;border:0;background:none;display:grid;place-items:center;padding:0;cursor:pointer;border-radius:50%}
+.tick svg{width:30px;height:30px;padding:4px;border:2px solid #8a8a8a;border-radius:50%;fill:none;stroke:transparent;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.tick[aria-pressed=true] svg{background:var(--orange);border-color:var(--orange);stroke:#111}
 .tick:disabled{opacity:.45;cursor:default}
-.tick:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-.exitem.done .item .t{text-decoration:line-through;text-decoration-color:var(--orange);text-decoration-thickness:2px}
-.tickhint{margin:-2px 0 10px;font-size:14px;color:var(--muted)}
+.tick:focus-visible{outline:3px solid var(--orange);outline-offset:-1px}
 .donetag{font-size:12px;font-weight:700;color:var(--orange);white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion: no-preference){.tick.pop svg{animation:tickpop .32s cubic-bezier(.2,1.4,.4,1)}}
 @keyframes tickpop{from{transform:scale(.4)}to{transform:none}}
-.exitem .item{flex:1 1 auto;min-width:0}
-.seehow{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;border-radius:16px;background:var(--blue);color:var(--orange);font-weight:700;font-size:15px;padding:0 14px;text-decoration:none;min-height:44px}
-/* phones: "See how" sits under the exercise so the name gets the full width */
-@media (max-width:520px){
-  .exitem{display:grid;grid-template-columns:48px minmax(0,1fr);gap:6px 8px}
-  .exitem .item{grid-column:2}
-  .exitem .seehow{grid-column:2;justify-content:center}
-}
+.seehow{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.listhint{margin:12px 0 0;font-size:14px;color:var(--muted);text-align:center}
 .vidpick{margin-top:6px}
 /* week / 30-day toggle */
 .seg{display:flex;background:var(--ground);border-radius:22px;padding:4px;gap:4px;margin-bottom:12px}
@@ -640,16 +643,15 @@ function patronRender(){
     ${segHtml('week')}
   </div></header>
   <main class="wrap">
-    <h2 class="dayhead">${DAYS_LONG[P.day]}, ${shortDate(dayDate)}</h2>
-    <div class="legend"><span><span class="dot"></span>Training plan</span><span><span class="dot o"></span>My activity</span></div>
-    ${dayEx.length ? `<button class="btn small ghost" id="mvThis" style="margin:-4px 0 14px">Move to another day</button>` : ''}
-    ${d.notes ? `<div class="note"><div class="flab">This week</div>${esc(d.notes)}</div>` : ''}
-    ${dayEx.length ? `<p class="tickhint" id="tickCount">${canTick ? (nDone === dayEx.length ? `All ${dayEx.length} done. Nice work!` : `${nDone} of ${dayEx.length} done. Tap the box when you finish one.`) : 'You can tick these off on the day.'}</p>` : ''}
+    <div class="dayrow"><h2 class="dayhead">${DAYS_LONG[P.day]}, ${shortDate(dayDate)}</h2>${dayEx.length ? `<button class="textlink" id="mvThis" aria-label="Move this workout to another day">Move day</button>` : ''}</div>
+    ${d.notes ? `<p class="weeknote">${esc(d.notes)}</p>` : ''}
+    <div class="prog">${dayEx.length ? `${canTick ? `<div class="bar" aria-hidden="true"><i style="width:${nDone/dayEx.length*100}%"></i></div>` : ''}<p class="tickhint" id="tickCount">${canTick ? (nDone === dayEx.length ? `All ${dayEx.length} done. Nice work!` : `${nDone} of ${dayEx.length} done`) : 'You can tick these off on the day.'}</p>` : ''}</div>
     <div class="list">
-      ${dayEx.map((e,i)=>`<div class="exitem${e.done?' done':''}">${tickHtml(e, d.exercises.indexOf(e), canTick)}<button class="item" data-ex="${d.exercises.indexOf(e)}"><span class="dot" style="background:${esc(kindColor(kindOf(e), d.type_colors))}"></span><span class="txt"><span class="t">${esc(e.what)}</span><span class="m">${esc([doseText(e) || e.note, e.effort?`effort ${e.effort}/10`:'', e.eq].filter(Boolean).join(', '))}</span></span>${icon.right}</button>${safeUrl(e.video_url) ? `<a class="seehow" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener" aria-label="See how to do ${esc(e.what)}">${icon.play}See how</a>` : ''}</div>`).join('')}
-      ${dayActs.map(a=>`<div class="item act"><span class="dot o"></span><span class="txt"><span class="t">${esc(a.activity)}</span><span class="m">${esc([a.action,a.duration].filter(Boolean).join(', '))}</span></span><span class="tag">You logged</span></div>`).join('')}
+      ${dayEx.map((e,i)=>`<div class="exitem${e.done?' done':''}">${tickHtml(e, d.exercises.indexOf(e), canTick)}<button class="item" data-ex="${d.exercises.indexOf(e)}"><span class="txt"><span class="t">${esc(e.what)}</span><span class="m">${esc([doseText(e) || e.note, e.eq].filter(Boolean).join(' \u00b7 '))}</span></span></button>${safeUrl(e.video_url) ? `<a class="seehow" href="${esc(safeUrl(e.video_url))}" target="_blank" rel="noopener" aria-label="See how to do ${esc(e.what)}">See how</a>` : ''}</div>`).join('')}
+      ${dayActs.map(a=>`<div class="item act logged"><span class="dot o"></span><span class="txt"><span class="t">${esc(a.activity)}</span><span class="m">${esc([a.action,a.duration].filter(Boolean).join(', '))}</span></span><span class="tag">You logged</span></div>`).join('')}
       ${(!dayEx.length && !dayActs.length) ? `<div class="empty">Nothing on the plan for this day. Did you move anyway? Tap Add activity.</div>` : ''}
     </div>
+    ${dayEx.length ? `<p class="listhint">Tap an exercise name for effort and setup.</p>` : ''}
   </main>
   <button class="fab" id="addAct">${icon.plus} Add activity</button>`;
 
@@ -678,7 +680,10 @@ function sayLive(msg){
 async function toggleDone(e, dayEx){
   if (e._busy) return; e._busy = true;
   const was = !!e.done; e.done = !was;
+  const barWas = document.querySelector('.prog .bar i')?.style.width;
   patronRender(); focusTick(e);
+  const bar = document.querySelector('.prog .bar i');
+  if (bar && barWas && bar.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) bar.animate([{ width:barWas }, { width:bar.style.width }], { duration:300, easing:'ease-out' });
   const { error } = await sb.rpc('set_patron_exercise_done', { p_token: P.token, p_id: e.id, p_done: e.done });
   e._busy = false;
   if (error){ e.done = was; patronRender(); focusTick(e); toast('That didn\u2019t save. Check your connection and try again.'); return; }

@@ -49,7 +49,7 @@ function bcfSampleCalls(){
     get_patron_page({ p_week_start:from }){
       const to = ymd(addDays(parseYmd(from), 6)), inWeek = d => d >= from && d <= to;
       return { first_name:'Alex', week_start:from, type_colors:null,
-        notes: from === ymd(mondayOf(now)) ? 'Tick off what you finish, or tap an exercise to see the details.' : null,
+        notes: from === ymd(mondayOf(now)) ? 'Keep it smooth on the way down.' : null,
         exercises: byDay(plan.filter(e => inWeek(e.date))).map(e => ({ ...e, day: dayIndex(parseYmd(e.date)) + 1 })),
         activities: acts.filter(a => inWeek(a.performed_on)).map(a => ({ ...a })), joint_actions:TERMS };
     },
