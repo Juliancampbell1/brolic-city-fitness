@@ -132,6 +132,12 @@ textarea{padding:12px 14px;min-height:80px;resize:vertical}
 @keyframes tickpop{from{transform:scale(.4)}to{transform:none}}
 .exitem .item{flex:1 1 auto;min-width:0}
 .seehow{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;border-radius:16px;background:var(--blue);color:var(--orange);font-weight:700;font-size:15px;padding:0 14px;text-decoration:none;min-height:44px}
+/* phones: "See how" sits under the exercise so the name gets the full width */
+@media (max-width:520px){
+  .exitem{display:grid;grid-template-columns:48px minmax(0,1fr);gap:6px 8px}
+  .exitem .item{grid-column:2}
+  .exitem .seehow{grid-column:2;justify-content:center}
+}
 .vidpick{margin-top:6px}
 /* week / 30-day toggle */
 .seg{display:flex;background:var(--ground);border-radius:22px;padding:4px;gap:4px;margin-bottom:12px}
